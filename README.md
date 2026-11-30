@@ -3,6 +3,7 @@
 单人 VR 密室解谜：控制室里的三个隔间中，有一个"人"其实是团伙留下的 AI 语音代理，用克隆的声音冒充受害者。玩家靠转头辨位、听混响和声纹鉴定仪找出它。
 
 - 设计文档：`docs/design/`（Chunk 0–5、7；实施规格以 Chunk 7 为准）
+- 总流程与决策记录：[docs/WORKFLOW.md](docs/WORKFLOW.md)
 - 每一步的工具记录：`docs/TOOL_LOG.md`
 - 实测数据：`docs/MEASUREMENTS.md`
 

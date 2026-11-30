@@ -1,0 +1,191 @@
+# WORKFLOW：开发流程与决策记录
+
+**本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
+
+- 当前进度：**M0 环境**，PC 端全部完成，头显内验收等 Quest 3 到手（2026-12-01）。
+- 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
+
+## 文档地图
+
+| 文档 | 作用 | 什么时候看 |
+| --- | --- | --- |
+| [Chunk 7：Demo 实施说明](<design/Chunk 7：Demo 实施说明.md>) | **实施规格**：范围、验收标准、工作规则、里程碑 M0–M7、场景与台词 | 开工前；每个里程碑开始时 |
+| [Chunk 5：游戏选题](<design/Chunk 5：游戏选题 EARWITNESS《耳证》.md>) | 故事、教学关流程、线索系统、设计原则 | 做玩法和关卡时 |
+| [Chunk 2：工具对比](<design/Chunk 2：工具对比.md>) | 每个环节的工具初选和理由 | 选工具时 |
+| [Chunk 3：独立思考](<design/Chunk 3：独立思考.md>) | "帧率优先"、"Agent + MCP + 人工检查点"等原则 | 做取舍时 |
+| [Chunk 1：Source Log](<design/Chunk 1：Source Log.md>) | 外部事实的来源（Quest 面数预算、SDK 能力等） | 引用数字时 |
+| [Chunk 0：框架与方法论](<design/Chunk 0：框架与方法论.md>) | 核实标签（已核实 / 厂商自述 / 待核实 / 需实测）、分工 | 写结论时 |
+| [TOOL_LOG.md](TOOL_LOG.md) | 每一步的工具、改动文件、结果，以及版本核实表 | 查细节、复盘 |
+| [MEASUREMENTS.md](MEASUREMENTS.md) | 需实测项目的结果 | 头显测试后 |
+| [README.md](../README.md) | 环境概览与常用菜单 | 快速上手 |
+
+## 总流程
+
+```mermaid
+flowchart TD
+    A[读设计文档<br/>Chunk 0–7] --> B[检查本机环境]
+    B -->|只有 Unity 2022.3| C[核实版本<br/>Unity / Meta XR / MCP]
+    C --> D{决策：编辑器装在哪}
+    D -->|Fengkai：D 盘| E[Hub CLI 安装<br/>Unity 6.3 LTS + Android]
+    E --> F[手写工程骨架<br/>manifest / .mcp.json / 编辑器脚本]
+    F --> G[批处理：导入 → Quest 设置<br/>→ Meta Fix All → 生成场景]
+    G --> H[批处理：打包 APK]
+    H -->|没有 Quest| I[打开编辑器做 PC 预览]
+    I --> J[输入设置改为 Both]
+    J --> K[MCP 切到 stdio<br/>重启 Claude Code]
+    K --> L[通过 MCP 读场景和控制台<br/>修复 Required 项]
+    L --> M([停在 M0：等头显验收])
+```
+
+每个阶段结束都做一次 Git 提交，提交说明格式为 `[工具] 做了什么 —— 为什么`（Chunk 7 工作规则 2）。
+
+## 分阶段记录
+
+### 阶段 1：读文档、定范围
+
+- **做了什么**：读 Chunk 0–5、7，把它们复制到 `docs/design/`（Chunk 6 是 deck，与 demo 无关，没有复制）。
+- **决策**：严格按 [Chunk 7](<design/Chunk 7：Demo 实施说明.md>) 的启动 prompt 执行：**只做 M0，做完就停**，不自动进入 M1。
+- **依据**：Chunk 7 工作规则 3"里程碑结束必须停下"。
+
+### 阶段 2：检查环境（TOOL_LOG #1）
+
+- **发现**：本机只装了 Unity 2022.3.22f1，而 Chunk 7 要求 Unity 6 LTS。RTX 5080 16GB，git、Python 3.14、uv 都已就绪。C 盘只剩 32 GB。
+- **影响**：必须先装新编辑器，这是 M0 里耗时最长的一步。
+
+### 阶段 3：核实版本（TOOL_LOG #2、#9，版本表）
+
+Chunk 7 工作规则 5 要求每个包都去官方来源查版本，不能凭记忆。
+
+| 组件 | 查的来源 | 结论 |
+| --- | --- | --- |
+| Unity | Unity Release API、Unity 论坛公告 | 6.3 是 6.0 之后第一个 LTS；最新补丁 6000.3.29f1（2026-11-19） |
+| Meta XR SDK | Meta npm registry、Meta 下载页 | 209.0.0；最低 Unity 6000.0.66f2，已不支持 2022.3 |
+| OpenXR 等 Unity 包 | packages.unity.com，**加上编辑器自带的包清单** | 选编辑器验证过的版本（见决策 D3） |
+| MCP for Unity | GitHub tag、PyPI、官方安装文档 | 包 v10.3.0，服务器 `mcpforunityserver==10.3.0` |
+
+还查到一条风险：Meta 论坛有"SDK 203 在 Unity 6.3 下出现 OpenXR 版本警告"的记录，状态是 Closed，没有给出修复版本。我们用 209，至今没出现这个警告。
+
+### 阶段 4：安装编辑器（TOOL_LOG #3、#4）
+
+- 用 Unity Hub 的命令行，把安装路径设成 `D:\Unity\Editors`，再装 6000.3.29f1 和 Android 模块（SDK、NDK、OpenJDK），共约 18 GB。
+- 下载期间并行准备 Git 仓库和文件，不空等。
+
+### 阶段 5：手写工程骨架（TOOL_LOG #5–#8）
+
+没有用 Unity 模板，而是直接写出能决定工程形态的文件，让 Unity 首次打开时补齐其余部分：
+
+| 文件 | 内容 |
+| --- | --- |
+| `Packages/manifest.json` | Meta 的 scoped registry + 固定版本的依赖 |
+| `.mcp.json` | Claude Code 用 stdio 启动 MCP for Unity 服务器 |
+| `Assets/Editor/Earwitness/ProjectSetup.cs` | Player、URP、OpenXR 设置 |
+| `Assets/Editor/Earwitness/MetaSetupCheck.cs` | 调用 Meta 的 Fix All 并列出剩余问题 |
+| `Assets/Editor/Earwitness/M0SceneBuilder.cs` | 生成 M0 场景 |
+| `Assets/Editor/Earwitness/QuestBuild.cs` | 打包 APK |
+| `.gitignore`、`README.md`、`docs/*` | 仓库规范与文档 |
+
+**决策**：所有配置都写成可以在批处理模式运行的脚本，见决策 D5。
+
+### 阶段 6：批处理配置与打包（TOOL_LOG #10–#16）
+
+| 顺序 | 批处理调用 | 结果 | 日志 |
+| --- | --- | --- | --- |
+| 1 | 首次打开工程 | 解析 74 个包，0 个编译错误 | `Logs/batch_01_import.log` |
+| 2 | `ProjectSetup.ConfigureForQuestBatch` | IL2CPP、ARM64、Vulkan、URP、OpenXR 和 Quest 相关功能 | `Logs/batch_02_config.log` |
+| 3 | `MetaSetupCheck.FixAllBatch` | Meta 待修复项 16 → 2 | `Logs/batch_03_metafix.log` |
+| 4 | `M0SceneBuilder.BuildBatch` | `Assets/Scenes/M0_Bootstrap.unity` | `Logs/batch_04_scene.log` |
+| 5 | `QuestBuild.BuildApkBatch` | `Builds/Earwitness_Quest.apk`，61 MB，0 错误 | `Logs/batch_05_build.log` |
+
+第 3 步第一次编译失败：Meta 的 `OVRConfigurationTask` 是 internal 类型，不能直接引用。改成反射读取后通过，这部分只用于诊断（`FixAllAsync` 本身是公开 API）。
+
+### 阶段 7：没有头显时的 PC 预览（TOOL_LOG #15、#17–#19）
+
+- `adb devices` 显示没有设备。Fengkai 说明 Quest 3 明天才拿到，今天先在 Unity 里预览。
+- 查到 Meta XR Simulator 的 UPM 包已经弃用，现在要用独立安装程序，见决策 D7。
+- 编辑器打开后弹出 Input System 提示，Fengkai 按建议把输入设置选为 **Both**，见决策 D8。
+- 编辑器打开时，Meta XR Audio 自动注册为空间化插件，正好是 M2 需要的设置。
+
+### 阶段 8：接通 MCP 并用它修复问题（TOOL_LOG #20–#23）
+
+1. 读 MCP for Unity 的源码，发现它默认用 HTTP，而 `.mcp.json` 配的是 stdio。Fengkai 在 Window ▸ MCP for Unity 里切到了 stdio。
+2. 重启 Claude Code 后第一次连接失败，原因是 Unity 编辑器在重启过程中关掉了。重新打开编辑器后，bridge 在 6400 端口监听，连接成功。
+3. 通过 MCP 读到 M0 场景层级和控制台，**M0 的"agent 能读场景和控制台"验收通过**。
+4. 用 MCP 的 `execute_code` 同时检查 Android 和 Standalone 两个平台的 Meta 设置，发现 Standalone 有 1 个 Required 项（要求手动选 D3D11），修复后把改动写回 `ProjectSetup.cs`，保证以后能复现。
+
+## 决策记录
+
+| # | 决策 | 考虑过的选项 | 选择与理由 | 谁定 | 可逆性 |
+| --- | --- | --- | --- | --- | --- |
+| D1 | 只做 M0 | 一口气做到 M1、M2 | 只做 M0。Chunk 7 规定每个里程碑都要停下来验收 | Chunk 7 规则 | — |
+| D2 | Unity 版本 | 6000.0 LTS（6000.0.85f2）；6000.3 LTS（6000.3.29f1）；6000.6 / 6000.7（非 LTS） | **6000.3.29f1**：最新的 LTS；Meta SDK 209 支持 6000.0 及以上；209 的更新说明里还修了 6.4 的兼容问题，说明 Meta 在跟进新版本 | Claude（Chunk 7 已定"Unity 6 LTS"） | 可升级小版本 |
+| D3 | Unity 包用哪个版本 | registry 上的最新版（OpenXR 1.19.0）；编辑器自带清单里的验证版（OpenXR 1.16.1） | **验证版**：Unity 为 6.3 测过；Meta XR Operator 建议 OpenXR 1.17 以上，但这只是 Recommended 项，暂时不升级 | Claude | 改 manifest 即可 |
+| D4 | 编辑器装在哪 | C 盘默认路径（会只剩约 17 GB）；D 盘；用户自己装 | **D:\Unity\Editors** | Fengkai | Hub 设置可改回 |
+| D5 | 怎么配置工程 | 在编辑器里手动点；写批处理脚本 | **批处理脚本 + 菜单入口**：可复现、可审阅，每一步都留日志；Chunk 3 观点 4 要求"对开发者透明" | Claude | — |
+| D6 | XR 后端 | Oculus XR Plugin；OpenXR + Meta 的 OpenXR 功能 | **OpenXR**：Meta Core SDK 209 自带 OpenXR 功能（MetaXRFeature），Unity 的 OpenXR 包也有 Meta Quest 支持，两者可以直接启用；"Meta 推荐 OpenXR"这一点本轮没有查官方原文，待核实 | Claude | 可切换 loader |
+| D7 | 没有头显时怎么预览 | 已弃用的 `com.meta.xr.simulator` 包；独立安装的 XR Simulator；不用模拟器，只开 Play | **独立 XR Simulator，由 Fengkai 自己下载安装**：安装程序需要接受 Meta 的许可协议，下载应由本人操作 | Fengkai | — |
+| D8 | Active Input Handling | 只用新 Input System（弹窗的建议）；Both | **Both**：Meta SDK 部分组件仍调用旧的 `UnityEngine.Input`，只开新系统可能报错 | Claude 建议，Fengkai 操作 | 改设置后重启 |
+| D9 | MCP 传输方式 | HTTP（包的默认值，需要在 Unity 里手动启动服务器）；stdio | **stdio**：由 Claude Code 自己启动服务器，Unity 只需开着 bridge；服务器版本在 `.mcp.json` 里固定为 10.3.0 | Claude 建议，Fengkai 切换 | 改 `.mcp.json` 和 Unity 窗口设置 |
+| D10 | Meta 剩下的建议项 | 全部 Fix All；只修 Required | **只修 Required**：手势追踪等 M4 交互设计时再决定；不为一个建议项升级 OpenXR | Claude | 随时可以再跑 Fix All |
+| D11 | 渲染设置 | URP 默认值；面向一体机调低 | **4x MSAA、关闭 HDR、不用深度和不透明纹理、阴影距离 15 m**：Chunk 3 观点 1"帧率优先于画质" | Claude | 改 URP 资产即可 |
+
+## 意外情况与处理
+
+| 情况 | 处理 | 教训 |
+| --- | --- | --- |
+| 本机没有 Unity 6 | 先核实版本，再问用户装在哪个盘 | 动大体积安装之前，先确认磁盘空间和安装位置 |
+| `OVRConfigurationTask` 是 internal 类型，编译失败 | 改用反射，只用于诊断 | 调用第三方 SDK 时优先找公开 API |
+| `com.meta.xr.simulator` 已弃用 | 改用独立安装程序 | 工具链变化快，每次都要查当下的官方文档 |
+| 首次打开工程后 manifest 多出 2D、Timeline、IAP 4 等包 | 推测是 Unity 在没有 ProjectSettings 的工程里加了默认包（未查证）；IAP 4 后来被移除，来源未确认（TOOL_LOG #23） | 首次导入后要看一遍 manifest 的 diff |
+| 重启 Claude Code 时 Unity 编辑器被关掉，MCP 找不到实例 | 重新打开编辑器，等 bridge 端口监听后再连接 | 用 MCP 前先确认 Unity 进程和 6400 端口 |
+| Meta 检查只看当前平台，漏掉了 Standalone 的 Required 项 | 用 MCP 同时检查两个平台 | Link 和模拟器走的是 Standalone 平台，也要检查 |
+| ASTC 已经设置，Meta 检查仍提示 | 记录下来，判断是缓存，不再处理 | 这是 Recommended 项，不影响验收 |
+
+## 人机分工（M0 实际情况）
+
+对照 [Chunk 3](<design/Chunk 3：独立思考.md>) 的人机分工表：
+
+| 谁 | 做了什么 |
+| --- | --- |
+| Claude Code | 核实版本、安装编辑器、写脚本、批处理配置与打包、写 Git 提交和文档、通过 MCP 检查与修复 |
+| Fengkai | 选安装盘；装 XR Simulator；改输入设置并重启编辑器；切换 MCP 传输方式；明天在头显里验收 |
+| 必须由人做、尚未做 | 头显内的尺度和舒适度判断、OVR Metrics 帧率截图 |
+
+## 从零复现 M0
+
+```powershell
+# 1. 安装编辑器（Unity Hub 命令行）
+& "D:\Unity\Unity Hub\Unity Hub.exe" -- --headless install-path -s "D:\Unity\Editors"
+& "D:\Unity\Unity Hub\Unity Hub.exe" -- --headless install --version 6000.3.29f1 --changeset 96d2fe17529c -m android android-sdk-ndk-tools android-open-jdk
+```
+
+```powershell
+# 2. 依次运行批处理（工程根目录下执行；FixAllBatch 会自己退出，不要加 -quit）
+$U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
+& $U -batchmode -nographics -projectPath . -buildTarget Android -quit -logFile Logs/batch_01_import.log
+& $U -batchmode -nographics -projectPath . -buildTarget Android -executeMethod Earwitness.EditorTools.ProjectSetup.ConfigureForQuestBatch -quit -logFile Logs/batch_02_config.log
+& $U -batchmode -nographics -projectPath . -buildTarget Android -executeMethod Earwitness.EditorTools.MetaSetupCheck.FixAllBatch -logFile Logs/batch_03_metafix.log
+& $U -batchmode -nographics -projectPath . -buildTarget Android -executeMethod Earwitness.EditorTools.M0SceneBuilder.BuildBatch -quit -logFile Logs/batch_04_scene.log
+& $U -batchmode -nographics -projectPath . -buildTarget Android -executeMethod Earwitness.EditorTools.QuestBuild.BuildApkBatch -quit -logFile Logs/batch_05_build.log
+```
+
+3. 打开编辑器：Active Input Handling 选 Both，Window ▸ MCP for Unity 里传输方式选 stdio，然后在工程目录启动 Claude Code。
+
+## M0 验收清单
+
+对应 [Chunk 7 里程碑表](<design/Chunk 7：Demo 实施说明.md>)中 M0 一行：
+
+- [x] Unity 工程与 Git 仓库
+- [x] 安装 Meta XR SDK 和 MCP for Unity
+- [x] Claude Code 能读场景和控制台（TOOL_LOG #21）
+- [x] 空场景能打包成 Quest APK（TOOL_LOG #16）
+- [x] `docs/TOOL_LOG.md`
+- [ ] 在 Quest 3 里能进入场景，尺度自然（Fengkai，2026-12-01）
+- [ ] OVR Metrics 帧率基线截图，写进 [MEASUREMENTS.md](MEASUREMENTS.md)（Fengkai，2026-12-01）
+
+## 下一步
+
+1. **Fengkai 头显验收**：打开开发者模式、用 USB 连接后安装 APK：
+   `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）
+2. 验收通过、得到确认后，开始 **M1 白模场景**：控制室、三个磨砂玻璃隔间、监听音箱放在左侧（声源位置线索），按真实尺寸搭建，场景规格见 [Chunk 7「场景与台词规格」](<design/Chunk 7：Demo 实施说明.md>)。
+
+后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。
