@@ -73,8 +73,14 @@ namespace Earwitness.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetMobileMTRendering(android, true);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
-            log.Add("Player: IL2CPP, ARM64, API 32+, Vulkan, Linear, ASTC, id com.earwitness.demo");
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC; // per-user (Library), not serialized
+            // Project-level default texture format (serialized). The setter is internal in 6000.3, so use reflection.
+            typeof(PlayerSettings).GetMethod("SetDefaultTextureCompressionFormat", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                ?.Invoke(null, new object[] { BuildTarget.Android, TextureCompressionFormat.ASTC });
+            // Link / XR Simulator: Meta Project Setup Tool marks "manual D3D11" as Required for Standalone.
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[] { GraphicsDeviceType.Direct3D11 });
+            log.Add("Player: IL2CPP, ARM64, API 32+, Vulkan, Linear, ASTC, id com.earwitness.demo; Standalone D3D11");
         }
 
         static void ConfigureUrp(List<string> log)
