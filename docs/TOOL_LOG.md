@@ -1,0 +1,40 @@
+# TOOL_LOG — EARWITNESS《耳证》demo
+
+每一步写明：用了什么工具、做了什么、改了哪些文件、结果如何（Chunk 7 工作规则 1）。版本号都来自官方来源当天的查询，查不到的标"待核实"。
+
+## M0 环境（2026-11-30）
+
+### 版本核实
+
+| 组件 | 选定版本 | 依据 | 状态 |
+| --- | --- | --- | --- |
+| Unity Editor | 6000.3.29f1（Unity 6.3 LTS） | Unity Release API：`stream=LTS`，2026-11-19 发布，changeset `96d2fe17529c`；6.3 是 6.0 之后第一个 LTS（Unity 论坛公告） | 已核实 |
+| Meta XR Core / Interaction / Interaction OVR / Audio SDK | 209.0.0 | Meta npm registry `npm.developer.oculus.com` 的 `dist-tags.latest`；Meta 下载页显示 All-in-One 209.0、更新于 2026-11-09、最低 Unity 6000.0.66f2 | 已核实 |
+| Unity OpenXR Plugin | 1.16.1 | Unity 6000.3.29f1 编辑器内置清单中的验证版本（registry 最新正式版为 1.19.0，选验证版求稳） | 已核实 |
+| XR Plugin Management | 4.6.1 | packages.unity.com `latest` | 已核实 |
+| URP | 17.3.0 | Unity 6000.3.29f1 编辑器内置清单 | 已核实 |
+| Test Framework / VS IDE / Input System | 1.6.0 / 2.0.26 / 1.20.1 | 同上（编辑器内置清单） | 已核实 |
+| MCP for Unity（CoplayDev） | 包 v10.3.0（git tag），服务器 `mcpforunityserver==10.3.0` | GitHub tag 列表最新正式版 v10.3.0；PyPI 最新正式版 10.3.0；安装文档 coplaydev.github.io/unity-mcp | 已核实 |
+| uv | 0.11.14（本机已装） | `uv --version` | 已核实 |
+
+已知风险：Meta 开发者论坛有一条"Meta XR SDK 203 在 Unity 6.3 LTS 下 OpenXR API 版本不匹配警告"的记录，状态为 Closed、未给出修复版本。我们用的是 209，若出现同样警告会在此记录。
+
+### 步骤记录
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 1 | Bash / PowerShell | 检查本机环境：只装了 Unity 2022.3.22f1；RTX 5080 16GB，驱动 621.01；git 2.53、Python 3.14、uv 0.11.14 | — | 需要新装 Unity 6 |
+| 2 | WebSearch + WebFetch | 查 Unity 6 LTS、Meta XR SDK 最低版本、MCP for Unity 安装方式 | — | 见上方版本表 |
+| 3 | Unity Hub CLI | Fengkai 选择把编辑器装在 D 盘：`install-path -s D:\Unity\Editors` | Unity Hub 设置 | 已生效 |
+| 4 | Unity Hub CLI | `install --version 6000.3.29f1 --changeset 96d2fe17529c -m android android-sdk-ndk-tools android-open-jdk` | D:\Unity\Editors | 完成：编辑器 + Android SDK 34/35/36/37、NDK、OpenJDK，占用约 18 GB |
+| 5 | git | `git init -b main`；把 Chunk 0–5、7 设计文档复制到 `docs/design/` | `.gitignore`、`docs/design/*` | 完成 |
+| 6 | 手写 | Packages/manifest.json：Meta scoped registry + 上表版本 | `Packages/manifest.json` | 完成 |
+| 7 | 手写 | `.mcp.json`：Claude Code 以 stdio 方式启动 MCP for Unity 服务器（版本固定 10.3.0） | `.mcp.json` | 完成 |
+| 8 | 手写 | 编辑器脚本：Quest 项目设置、M0 场景生成、APK 打包（均可在批处理模式下运行，也可从菜单 Earwitness/ 调用） | `Assets/Editor/Earwitness/*.cs` | 完成 |
+| 9 | 对照编辑器内置清单 | 读取 `Editor/Data/Resources/PackageManager/Editor/manifest.json`，把 OpenXR、Test Framework、VS IDE 改成 6.3 的验证版本 | `Packages/manifest.json` | 完成 |
+| 10 | Unity batch（`Logs/batch_01_import.log`） | 首次打开工程，解析 74 个包、导入 | `ProjectSettings/*`、`packages-lock.json` | 0 个编译错误；全部包解析为上表版本 |
+| 11 | Unity batch：`ProjectSetup.ConfigureForQuestBatch` | Player：IL2CPP、ARM64、API 32+、Vulkan、Linear、ASTC；URP 资产（4x MSAA、HDR 关）分配给 Graphics 和 6 个画质档；XR Management：Android 与 Standalone 均用 OpenXR loader；Android 启用 MetaQuestFeature、OculusTouchControllerProfile、MetaXRFeature，Single Pass Instanced | `Assets/Settings/*`、`Assets/XR/*`、`ProjectSettings/*` | 完成 |
+| 12 | Unity batch：`MetaSetupCheck.FixAllBatch`（调用 Meta 公开 API `OVRProjectSetup.FixAllAsync`） | Meta Project Setup Tool 一键修复 | `Assets/Plugins/Android/AndroidManifest.xml`、`Assets/Oculus/*`、`Assets/Resources/*`、`ProjectSettings/*` | 未解决项 16 → 2，剩余两项都是 Recommended：未安装 Meta XR Simulator；未开启手势追踪（M0 只用手柄，留到 M4 再定） |
+| 13 | Unity batch：`M0SceneBuilder.BuildBatch` | 生成 `M0_Bootstrap` 场景：OVRCameraRig（地面高度追踪）、6×6 m 地面、1 m 参考方块、1.75 m 人形参考柱、前方标线；加入 Build Settings | `Assets/Scenes/*`、`Assets/Materials/*` | 完成 |
+| 14 | git | 5 次提交（见 `git log`），格式 `[工具] 做了什么 —— 为什么` | — | 完成 |
+| 15 | adb（Unity 自带 platform-tools） | `adb devices` | — | 当前没有连接 Quest |

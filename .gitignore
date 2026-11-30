@@ -40,3 +40,6 @@ crashlytics-build.properties
 __pycache__/
 .venv/
 tools/voice/output_raw/
+
+# Unity temp
+/.utmp/
