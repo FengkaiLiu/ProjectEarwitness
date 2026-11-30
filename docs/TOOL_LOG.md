@@ -37,4 +37,9 @@
 | 12 | Unity batch：`MetaSetupCheck.FixAllBatch`（调用 Meta 公开 API `OVRProjectSetup.FixAllAsync`） | Meta Project Setup Tool 一键修复 | `Assets/Plugins/Android/AndroidManifest.xml`、`Assets/Oculus/*`、`Assets/Resources/*`、`ProjectSettings/*` | 未解决项 16 → 2，剩余两项都是 Recommended：未安装 Meta XR Simulator；未开启手势追踪（M0 只用手柄，留到 M4 再定） |
 | 13 | Unity batch：`M0SceneBuilder.BuildBatch` | 生成 `M0_Bootstrap` 场景：OVRCameraRig（地面高度追踪）、6×6 m 地面、1 m 参考方块、1.75 m 人形参考柱、前方标线；加入 Build Settings | `Assets/Scenes/*`、`Assets/Materials/*` | 完成 |
 | 14 | git | 5 次提交（见 `git log`），格式 `[工具] 做了什么 —— 为什么` | — | 完成 |
-| 15 | adb（Unity 自带 platform-tools） | `adb devices` | — | 当前没有连接 Quest |
+| 15 | adb（Unity 自带 platform-tools） | `adb devices` | — | 当前没有连接 Quest（Fengkai 2026-12-01 拿到 Quest 3） |
+| 16 | Unity batch：`QuestBuild.BuildApkBatch`（`Logs/batch_05_build.log`） | 打包 M0 APK | `Builds/Earwitness_Quest.apk`（不进仓库） | 成功：61 MB、323 秒、0 错误；4 条警告均为 IL2CPP 提示（TextMeshPro 大方法单独生成 cpp），无需处理 |
+| 17 | WebFetch | 查 Meta XR Simulator：`com.meta.xr.simulator` UPM 包自 v83 起已弃用，现为独立安装程序，Windows 最新 207.1（2026-10-14）；在 Unity 里用 Play 按钮旁的图标或 Window ▸ Meta ▸ Meta XR Simulator ▸ Activate 激活 | — | Fengkai 自行下载安装 |
+| 18 | Unity Editor（GUI） | 打开工程；按提示把 Active Input Handling 设为 Both（而非只用新输入系统，因为 Meta SDK 部分组件仍调用旧 `UnityEngine.Input`），重启编辑器 | `ProjectSettings/ProjectSettings.asset` | 完成 |
+| 19 | Unity Editor（自动） | 打开编辑器时 Meta XR Audio 自动注册为空间化与 ambisonic 插件，并生成声学材质映射 | `ProjectSettings/AudioManager.asset`、`Assets/Resources/MetaXRAcousticMaterialMapping.asset` | 正是 M2 需要的设置 |
+| 20 | MCP for Unity v10.3.0 | 编辑器内包已编译；默认传输方式是 HTTP（EditorPrefs `MCPForUnity.UseHttpTransport` 默认 true），而 `.mcp.json` 用的是 stdio，需要在 Window ▸ MCP for Unity 里切到 stdio，bridge 默认监听 6400 端口 | — | 待 Fengkai 切换后，重启 Claude Code 会话验证 |
