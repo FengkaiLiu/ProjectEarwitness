@@ -1,0 +1,26 @@
+# EARWITNESS《耳证》— VR demo（Quest 3）
+
+单人 VR 密室解谜：控制室里的三个隔间中，有一个"人"其实是团伙留下的 AI 语音代理，用克隆的声音冒充受害者。玩家靠转头辨位、听混响和声纹鉴定仪找出它。
+
+- 设计文档：`docs/design/`（Chunk 0–5、7；实施规格以 Chunk 7 为准）
+- 每一步的工具记录：`docs/TOOL_LOG.md`
+- 实测数据：`docs/MEASUREMENTS.md`
+
+## 环境
+
+| 项目 | 版本 |
+| --- | --- |
+| Unity | 6000.3.29f1（6.3 LTS），Android Build Support |
+| XR | OpenXR 1.16.1 + Meta XR Core / Interaction / Audio SDK 209.0.0 |
+| 渲染 | URP（4x MSAA、关闭 HDR） |
+| Agent | Claude Code + MCP for Unity v10.3.0（`.mcp.json`，stdio） |
+
+## 常用操作
+
+- 菜单 **Earwitness ▸ M0 ▸ Configure Project For Quest**：写入 Player / URP / OpenXR 设置
+- 菜单 **Earwitness ▸ M0 ▸ Build Bootstrap Scene**：生成 `Assets/Scenes/M0_Bootstrap.unity`
+- 菜单 **Earwitness ▸ Build Quest APK**：输出 `Builds/Earwitness_Quest.apk`
+
+## 里程碑
+
+M0 环境 → M1 白模场景 → M2 空间音频 → M3 语音资产 → M4 交互与流程 → M5 声纹鉴定仪 → M6 性能与试玩 →（可选）M7 语音提问。每个里程碑结束后停下，由 Fengkai 在头显里验收。
