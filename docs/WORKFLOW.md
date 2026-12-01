@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度（2026-12-01）：**M0–M4 的 PC 端部分都已完成并由 Fengkai 验收；M5 声纹鉴定仪已做完、读数已用 MCP 核对，等 Fengkai 试用**。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
+- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -35,7 +35,7 @@ flowchart TD
     M2 --> M3[M3 语音<br/>CosyVoice 3 本地生成<br/>证人加气息，AI 抹平]
     M3 --> M4[M4 交互与流程<br/>对讲 / 指认 / 进度 / 门禁 / 结局]
     M4 --> M5[M5 声纹鉴定仪<br/>对准声源看波形、气息、微抖动]
-    M5 --> STOP([停在 M5：等 Fengkai 试用<br/>头显验收等拿到 Quest 3])
+    M5 --> STOP([M0–M5 PC 端已验收<br/>下一个：M6 性能与试玩<br/>等拿到 Quest 3])
 ```
 
 每次重建场景（菜单 Earwitness ▸ M1 ▸ Build Whitebox Scene）都按这条线从头生成：白模 → Chisel 道具与材质 → 灯光和探针 → 音频 → M4 流程 → M5 鉴定仪 → 探针锚点 → 烘焙光照 → 烘焙声学。
@@ -225,7 +225,7 @@ MICRO-JITTER 是 Praat 实测的 jitter，三个角色之间没有重叠。BREAT
 
 ### 阶段 17：删除进度屏搬到服务器告警屏（TOOL_LOG #89–#91）
 
-Fengkai 试用了鉴定仪（读数清楚；XR Simulator 里抓不起来，留到头显再测），并指出进度屏应该在服务器旁的红色告警屏上（D35）。搬过去之后它在玩家右后方，所以状态提示改到对讲面板上，警报声改为从服务器方向发出，正好提醒玩家回头看进度。
+Fengkai 试用了鉴定仪（读数清楚；XR Simulator 里抓不起来，留到头显再测），并指出进度屏应该在服务器旁的红色告警屏上（D35）。搬过去之后它在玩家右后方，所以状态提示改到对讲面板上，警报声改为从服务器方向发出，正好提醒玩家回头看进度。Fengkai 确认新布局（"Looks good"，TOOL_LOG #92）。
 
 ## 决策记录
 
