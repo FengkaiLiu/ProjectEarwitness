@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度：**M0 环境**的 PC 端部分已完成；**M1 白模场景**已生成，在 PC 上用截图检查过。两者的头显内验收都等 Quest 3 到手（2026-12-01）。
+- 当前进度：**M0 环境**的 PC 端部分已完成；**M1 白模场景**已生成，加入了 Chisel 道具并上了纯色材质，在 PC 上用截图检查过。两者的头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**，2026-12-01 确认）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -167,6 +167,7 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | D18 | 怎么把 GLB 导进 Unity | glTFast 最新版 6.21.0；编辑器验证版 6.14.1；用 Python 转成 OBJ（不加包） | **glTFast 6.14.1**：Unity 官方的 glTF 导入包；以后 Chisel 导出带贴图的版本时 OBJ 会丢材质；版本按 D3 用验证版 | Claude | 改 manifest 即可 |
 | D19 | Chisel 道具和可交互物体冲突时怎么办 | 手动在场景里删；改 GLB；导入脚本里按名单隐藏 / 挪动 | **导入脚本里按名单处理**：GLB 保持原样，重新导出后再跑一次就行，每条处理都有理由写在代码里；隐藏而不删除，Fengkai 想恢复只要勾选 | Claude | 改名单即可 |
 | D20 | 灰模怎么上风格 | 在 Unity 里按名称分组上纯色材质；用 Chisel 的 Splat；把渲染图投影烘焙到 mesh 上 | **Unity 按名称分组、纯色材质**：Chisel 的 mesh 只能导出灰模；Splat 在一体机上有 15 万个点、只能渲染一个的限制，碰撞也不稳（Chunk 1）；投影烘焙在没拍到的面上会穿帮。纯色材质最便宜，也最容易保证三个隔间一样。Chisel 渲染图只当配色参考 | Fengkai 提问、Claude 建议，Fengkai 同意 | 改 `ChiselProps` 里的规则和配色表 |
+| D21 | 光照用什么工具 | Bakery + Magic Light Probes（Fengkai 有授权）；Unity 自带的光照 | **只用 Unity 自带的光照**：Bakery 和 Magic Light Probes 在 Fengkai 的另一个账号上，短时间内用不了（2026-12-01）。现在是一盏不投影的实时平行光 + 平坦环境光 + 自发光灯箱；以后要烘焙就用 Unity 的 Progressive Lightmapper 和 Unity 的 Light Probe，在 Quest 上的具体设置到时候再核实 | Fengkai | 账号恢复后可以再评估 |
 
 ## 意外情况与处理
 
@@ -191,7 +192,7 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | 谁 | 做了什么 |
 | --- | --- |
 | Claude Code | 核实版本、安装编辑器、写脚本、批处理配置与打包、写 Git 提交和文档、通过 MCP 检查与修复 |
-| Fengkai | 选安装盘；装 XR Simulator；改输入设置并重启编辑器；切换 MCP 传输方式；明天在头显里验收 |
+| Fengkai | 选安装盘；装 XR Simulator；改输入设置并重启编辑器；切换 MCP 传输方式；跑 Chisel、下载渲染图、挪椅子；拿到头显后验收 |
 | 必须由人做、尚未做 | 头显内的尺度和舒适度判断、OVR Metrics 帧率截图 |
 
 ## 从零复现 M0
@@ -223,14 +224,14 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] Claude Code 能读场景和控制台（TOOL_LOG #21）
 - [x] 空场景能打包成 Quest APK（TOOL_LOG #16）
 - [x] `docs/TOOL_LOG.md`
-- [ ] 在 Quest 3 里能进入场景，尺度自然（Fengkai，2026-12-01）
-- [ ] OVR Metrics 帧率基线截图，写进 [MEASUREMENTS.md](MEASUREMENTS.md)（Fengkai，2026-12-01）
+- [ ] 在 Quest 3 里能进入场景，尺度自然（Fengkai，拿到头显后）
+- [ ] OVR Metrics 帧率基线截图，写进 [MEASUREMENTS.md](MEASUREMENTS.md)（Fengkai，拿到头显后）
 
 ## 下一步
 
-1. **Fengkai 头显验收**：打开开发者模式、用 USB 连接后安装 APK：
+1. **Fengkai 头显验收**（拿到头显后；在此之前只做 PC 端检查）：先请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0），然后打开开发者模式、用 USB 连接后安装：
    `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）
-2. **M1 头显验收**（Chunk 7）：尺度是否自然，是否头晕。重点看控制台的高度和距离、窗台高度、三个隔间里的人影能不能看清。
+2. **M1 头显验收**（Chunk 7）：尺度是否自然，是否头晕。重点看控制台的高度和距离、窗台高度、三个隔间里的人影能不能看清；椅子是否妨碍伸手按门禁键盘（TOOL_LOG #39）；帧率 ≥ 72 fps。
 3. 两项验收都通过、得到确认后，开始 **M2 空间音频**：把声源挂到 `AudioAnchors/` 上，开启 HRTF，烘焙 Acoustic Ray Tracing。
 
 后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。

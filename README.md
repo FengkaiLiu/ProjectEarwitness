@@ -4,7 +4,7 @@
 
 - 设计文档：`docs/design/`（Chunk 0–5、7；实施规格以 Chunk 7 为准）
 - 总流程与决策记录：[docs/WORKFLOW.md](docs/WORKFLOW.md)
-- 美术方向与概念图 prompt：[docs/ART_BRIEF.md](docs/ART_BRIEF.md)
+- 美术方向与概念图 prompt：[docs/ART_BRIEF.md](docs/ART_BRIEF.md)；Chisel 渲染参考图：`docs/art_ref/`
 - 每一步的工具记录：`docs/TOOL_LOG.md`
 - 实测数据：`docs/MEASUREMENTS.md`
 
@@ -14,15 +14,19 @@
 | --- | --- |
 | Unity | 6000.3.29f1（6.3 LTS），Android Build Support |
 | XR | OpenXR 1.16.1 + Meta XR Core / Interaction / Audio SDK 209.0.0 |
-| 渲染 | URP（4x MSAA、关闭 HDR） |
+| 渲染 | URP（4x MSAA、关闭 HDR）；光照只用 Unity 自带的，不用 Bakery / Magic Light Probes |
+| 模型导入 | glTFast 6.14.1（导入 Chisel 的 GLB） |
 | Agent | Claude Code + MCP for Unity v10.3.0（`.mcp.json`，stdio） |
 
 ## 常用操作
 
 - 菜单 **Earwitness ▸ M0 ▸ Configure Project For Quest**：写入 Player / URP / OpenXR 设置
 - 菜单 **Earwitness ▸ M0 ▸ Build Bootstrap Scene**：生成 `Assets/Scenes/M0_Bootstrap.unity`
+- 菜单 **Earwitness ▸ M1 ▸ Build Whitebox Scene**：生成 `Assets/Scenes/M1_SoundFactory.unity`（有 Chisel 的 GLB 时会自动放入道具并上材质）
+- 菜单 **Earwitness ▸ M1 ▸ Place Chisel Props**：只重放 Chisel 道具（规则见 `ChiselProps.cs`）
+- 菜单 **Earwitness ▸ M1 ▸ Export Whitebox For Chisel (OBJ)**：导出白模给 Chisel（`Exports/Chisel/`）
 - 菜单 **Earwitness ▸ Build Quest APK**：输出 `Builds/Earwitness_Quest.apk`
 
 ## 里程碑
 
-M0 环境 → M1 白模场景 → M2 空间音频 → M3 语音资产 → M4 交互与流程 → M5 声纹鉴定仪 → M6 性能与试玩 →（可选）M7 语音提问。每个里程碑结束后停下，由 Fengkai 在头显里验收。
+M0 环境 → M1 白模场景 → M2 空间音频 → M3 语音资产 → M4 交互与流程 → M5 声纹鉴定仪 → M6 性能与试玩 →（可选）M7 语音提问。每个里程碑结束后停下，由 Fengkai 在头显里验收（拿到头显之前只做 PC 端检查）。
