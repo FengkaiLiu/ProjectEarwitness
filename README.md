@@ -7,6 +7,7 @@
 - 美术方向与概念图 prompt：[docs/ART_BRIEF.md](docs/ART_BRIEF.md)；Chisel 渲染参考图：`docs/art_ref/`
 - 每一步的工具记录：`docs/TOOL_LOG.md`
 - 实测数据：`docs/MEASUREMENTS.md`
+- 语音生成工具（CosyVoice 3，本地）：[Tools/VoiceGen/README.md](Tools/VoiceGen/README.md)
 
 ## 环境
 

@@ -17,6 +17,9 @@
 | MCP for Unity（CoplayDev） | 包 v10.3.0（git tag），服务器 `mcpforunityserver==10.3.0` | GitHub tag 列表最新正式版 v10.3.0；PyPI 最新正式版 10.3.0；安装文档 coplaydev.github.io/unity-mcp | 已核实 |
 | uv | 0.11.14（本机已装） | `uv --version` | 已核实 |
 | glTFast（`com.unity.cloud.gltfast`，导入 GLB） | 6.14.1 | Unity 6000.3.29f1 编辑器内置清单中的验证版本（packages.unity.com 最新为 6.21.0，2026-11-11；按 D3 选验证版）；2026-12-01 加入 | 已核实 |
+| CosyVoice（代码） | GitHub FunAudioLLM/CosyVoice main，提交 `074ca6d`；子模块 Matcha-TTS `dd9105b` | 2026-12-01 克隆；安装步骤以 README 和 HF 模型卡为准 | 已核实 |
+| Fun-CosyVoice3-0.5B-2512（权重） | HF `FunAudioLLM/Fun-CosyVoice3-0.5B-2512`，9.08 GB，Apache-2.0 | HF 模型卡 | 已核实 |
+| PyTorch / torchaudio（语音生成环境） | 2.7.1+cu128，Python 3.10.20 | download.pytorch.org/whl/cu128 上 Windows cp310 版本列表（2.7.1–2.11.0）；官方 requirements 锁定的 2.3.1+cu121 不支持 RTX 5080 | 已核实；RTX 5080 上实测可用 |
 
 已知风险：Meta 开发者论坛有一条"Meta XR SDK 203 在 Unity 6.3 LTS 下 OpenXR API 版本不匹配警告"的记录，状态为 Closed、未给出修复版本。我们用的是 209，若出现同样警告会在此记录。
 
@@ -97,3 +100,18 @@ Fengkai 同意在头显验收 M1 之前先在 PC 上做 M2（戴耳机测）。
 | 54 | 手写混音器 + MCP 重建 | 按 SDK 示例 SpatializerMixer 的结构写了精简版混音器：Master 通道上 Attenuation + Meta XR Audio Reflection，快照里反射开、混响开、混响电平 0 dB；三个声源输出都接到 Master | `Assets/Audio/Earwitness_SpatializerMixer.mixer`、`M2AudioSetup.cs` | 再进 Play：全局反射 = 1；隔间 1、2 房间声学开，监听音箱关；地图 READY，几何已加载，模型 AcousticRayTracing |
 | 55 | — | 编辑器窗口不在前台时 Play 模式不走帧（frameCount 停在 2）。检查时临时 `Application.runInBackground = true`，只在那次运行中生效，没有改项目设置 | — | Fengkai 自己测时窗口在前台，不受影响 |
 | 56 | Fengkai 戴耳机实听（编辑器 Play 模式） | 自动轮播三句测试语音，用桌面转头 | `docs/MEASUREMENTS.md`、`docs/WORKFLOW.md` | **PC 端通过**："1 声音像在 1，2 像在 2，3 像在 speaker"。按钮还不能按：对讲交互是 M4 的内容。头显内复听和盲听留到拿到头显后 |
+
+## M3 语音资产（2026-12-01 开始）
+
+Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优先级）。全部装在仓库外的 `D:/UnityProj/EarwitnessTools`，复现步骤见 [Tools/VoiceGen/README.md](../Tools/VoiceGen/README.md)。
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 57 | WebFetch（子 agent） | 读 HF 模型卡、GitHub README、requirements.txt、example.py：官方只给 Linux + conda、Python 3.10；锁定 torch 2.3.1 + cu121；调用方式为 `AutoModel` + `inference_zero_shot`，参考录音的文字前要加 `You are a helpful assistant.<|endofprompt|>` | — | 见 Tools/VoiceGen/README.md |
+| 58 | git + uv | 克隆代码（含 Matcha-TTS 子模块）；用 uv 建 Python 3.10.20 环境；下载缓存设到 D 盘（C 盘只剩约 24 GB） | 仓库外 | 完成 |
+| 59 | uv pip | 先装 torch / torchaudio 2.7.1+cu128（查 PyTorch 官方索引确认 Windows cp310 有该版本）。`torch.cuda.get_arch_list()` 含 sm_120，GPU 矩阵乘法通过 | 仓库外 | RTX 5080 可用，不需要 WSL2 |
+| 60 | uv pip | 装其余依赖（151 个包，torch 用约束文件锁住）。第一次失败：`openai-whisper` 编译时缺 `pkg_resources`（新版 setuptools 已移除），编译时限定 setuptools<70 后成功 | `Tools/VoiceGen/*_win.txt` | 完成 |
+| 61 | huggingface_hub | 下载权重 9.08 GB，用时 99 s | 仓库外 | 完成 |
+| 62 | 冒烟测试 | 运行时也缺 `pkg_resources`，环境里锁 setuptools<70 后通过。用仓库自带的示例录音生成两句台词：24 kHz；显存峰值 3.34 GB（torch）/ 约 4.2 GB（整机）；第二句 RTF 1.25；音频不是静音（RMS 约 0.09） | `Tools/VoiceGen/smoke_test.py` | **CosyVoice 3 能在 5080 上原生运行** |
+| 63 | 排查 | 日志显示"no frontend is avaliable"：wetext 文本规范化要从 modelscope 下载资源，现在要登录令牌（403）；HF 上没有官方镜像（有一个来源不明的同名仓库，不用）。ttsfrd 只有 Linux 安装包 | — | 不用文本规范化，台词里的数字写成汉字（D26） |
+| 64 | git（更正说明） | 上一次提交 `d20cd31` 只带上了 `Tools/VoiceGen`：写文档的脚本因路径里的反斜杠报错，没有改到 docs。本次补上，没有改写历史 | 本表、MEASUREMENTS、WORKFLOW、README | — |

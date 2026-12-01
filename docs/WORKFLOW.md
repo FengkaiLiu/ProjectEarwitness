@@ -172,6 +172,8 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | D23 | M2 测试语音用什么 | 等 M3 的正式配音；Fengkai 录；Windows 自带的语音合成 | **Windows 自带语音合成（Microsoft Huihui）**：本机自带、离线、不涉及任何人的声音；M2 只需要能分辨方向和混响的人声。隔间 2 和 3 用同一音色，提前对上设计（证人 2 与伪造者音色一致）。M3 全部替换 | Claude | 换 `Assets/Audio/M2_Test/` 里的文件即可 |
 | D24 | 隔间 3 的"干声"怎么做 | 混响发送调到 -60 dB；关掉这个声源的房间声学 | **关掉房间声学**（`EnableAcoustics = false`，只剩直达声 + HRTF）：最接近"录音从音箱里直接放出来"。三个声源都接到同一个带 Reflection 效果的混音器，差别只在这一个开关上 | Claude，按 Chunk 7 M2 | 改一个勾选项 |
 | D25 | 没有头显时怎么测转头 | 等头显；XR Simulator；桌面鼠标转头 | **桌面鼠标转头**（`DesktopHeadLook`）：没有 XR 设备时才启用，戴上头显或开 XR Simulator 会自动关闭 | Claude | 删掉组件即可 |
+| D26 | 文本规范化（数字、符号读法） | modelscope 登录后下载 wetext 资源；ttsfrd（只有 Linux 安装包）；不用规范化，台词里直接写汉字 | **不用规范化，台词写成汉字**：整张台词表只有密码"3590"一处数字，写成"三五九零"即可；不为此注册账号 | Claude | 以后有令牌可以再补 |
+| D27 | CosyVoice 装在哪 | WSL2（Chunk 7 的建议）；Windows 原生 | **Windows 原生 + uv + torch 2.7.1+cu128**：实测能跑，不用装系统组件；比 WSL2 少一层文件和显卡驱动转换 | Claude，Fengkai 同意安装 | 跑不通时再换 WSL2 |
 
 ## 意外情况与处理
 
