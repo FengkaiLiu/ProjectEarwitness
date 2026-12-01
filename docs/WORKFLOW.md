@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度（2026-12-01）：**M0–M4 的 PC 端部分都已完成**。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程已用 MCP 自动走通，等 Fengkai 亲手玩。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
+- 当前进度（2026-12-01）：**M0–M4 的 PC 端部分都已完成并由 Fengkai 验收**。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程已用 MCP 自动走通，Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。下一个是 M5 声纹鉴定仪。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -34,7 +34,7 @@ flowchart TD
     LIGHT --> M2
     M2 --> M3[M3 语音<br/>CosyVoice 3 本地生成<br/>证人加气息，AI 抹平]
     M3 --> M4[M4 交互与流程<br/>对讲 / 指认 / 进度 / 门禁 / 结局]
-    M4 --> STOP([停在 M4：等 Fengkai 亲手玩<br/>头显验收等拿到 Quest 3])
+    M4 --> STOP([M4 PC 端已验收<br/>下一个：M5 声纹鉴定仪<br/>头显验收等拿到 Quest 3])
 ```
 
 每次重建场景（菜单 Earwitness ▸ M1 ▸ Build Whitebox Scene）都按这条线从头生成：白模 → Chisel 道具与材质 → 灯光和探针 → 音频 → M4 流程 → 烘焙光照 → 烘焙声学。
@@ -311,8 +311,8 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 
 ## 下一步
 
-1. **Fengkai 在 PC 上亲手玩 M4**（鼠标，见 README"没有头显时玩"）：能否走通、紧张感够不够、4 分钟是否合适。
-2. 确认后开始 **M5 声纹鉴定仪**：手持道具对准声源时显示波形和"气息 / 微抖动"指示条；特征值用 `Tools/VoiceGen/measure_voice.py`（Praat）离线算好存成 JSON。注意证人 1 的 HNR 天生偏高（阶段 14）。
+1. ~~Fengkai 在 PC 上亲手玩 M4~~：已完成（"对于 demo 来说 works"）。
+2. Fengkai 确认后开始 **M5 声纹鉴定仪**：手持道具对准声源时显示波形和"气息 / 微抖动"指示条；特征值用 `Tools/VoiceGen/measure_voice.py`（Praat）离线算好存成 JSON。注意证人 1 的 HNR 天生偏高（阶段 14）。
 3. **拿到头显后**一次性补做：请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0）→ `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）→ M1 尺度与舒适度（含椅子是否挡门禁）、OVR Metrics ≥ 72 fps、M2/M3 复听、M4 手柄射线。
 
 ## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
@@ -337,7 +337,7 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] 删除进度随时间增长；指错跳升 10 个百分点
 - [x] 指对：关闭 AI 代理、真证人说出密码、开门、播放结尾
 - [x] 从开场到结局的完整流程（MCP 自动操作走通，TOOL_LOG #80）
-- [ ] Fengkai 在 PC 上用鼠标亲手玩一遍：能否走通、紧张感够不够、4 分钟是否合适
+- [x] Fengkai 在 PC 上用鼠标亲手玩一遍："对于 demo 来说 works"（2026-12-01）；4 分钟和指错 +10% 保持默认
 - [ ] 头显里用手柄射线玩一遍（拿到头显后）
 
 后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。
