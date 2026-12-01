@@ -27,7 +27,7 @@ namespace Earwitness.EditorTools
         static readonly float[] BoothX = { -1.6f, 0f, 1.6f };      // booth 1, 2, 3 centres (left → right)
         const float WinW = 1.3f, WinBottom = 0.9f, WinTop = 2.2f;
 
-        static Material _wall, _floor, _desk, _glass, _panelLight, _figure, _mannequin, _metal, _screen, _screenFill, _accent, _doorMat;
+        static Material _wall, _boothWall, _floor, _desk, _glass, _panelLight, _figure, _mannequin, _metal, _screen, _screenFill, _accent, _doorMat, _speaker;
 
         [MenuItem("Earwitness/M1/Build Whitebox Scene")]
         public static void Build()
@@ -159,7 +159,7 @@ namespace Earwitness.EditorTools
             }
 
             // Monitor speaker on the LEFT end of the console. Booth 3 is on the RIGHT → "声源位置不符" clue (Chunk 7 场景布局).
-            var spk = Box(interact, "MonitorSpeaker", new Vector3(-1.0f, 0.75f + 0.175f, 1.05f), new Vector3(0.22f, 0.35f, 0.22f), _desk);
+            var spk = Box(interact, "MonitorSpeaker", new Vector3(-1.0f, 0.75f + 0.175f, 1.05f), new Vector3(0.22f, 0.35f, 0.22f), _speaker);
             spk.transform.rotation = Quaternion.Euler(0, -40f, 0);                                  // local -Z (cone side) turned toward the player
             var cone = Cyl(spk.transform, "Cone", Vector3.zero, Vector3.one, _metal);
             cone.transform.localPosition = new Vector3(0, 0.1f, -0.51f);
@@ -209,10 +209,10 @@ namespace Earwitness.EditorTools
             var booth = Child(parent, $"Booth{i + 1}");
 
             Box(booth, "Floor", new Vector3(mid, -0.05f, mz), new Vector3(w, 0.1f, d), _floor);
-            Box(booth, "Ceiling", new Vector3(mid, Height + 0.05f, mz), new Vector3(w, 0.1f, d), _wall);
-            Box(booth, "Wall_Back", new Vector3(mid, Height / 2, BoothBackZ + Wall / 2), new Vector3(w, Height, Wall), _wall);
-            Box(booth, "Wall_Right", new Vector3(right + (i == 2 ? Wall / 2 : 0), Height / 2, mz), new Vector3(Wall, Height, d), _wall);
-            if (i == 0) Box(booth, "Wall_Left", new Vector3(left - Wall / 2, Height / 2, mz), new Vector3(Wall, Height, d), _wall);
+            Box(booth, "Ceiling", new Vector3(mid, Height + 0.05f, mz), new Vector3(w, 0.1f, d), _boothWall);
+            Box(booth, "Wall_Back", new Vector3(mid, Height / 2, BoothBackZ + Wall / 2), new Vector3(w, Height, Wall), _boothWall);
+            Box(booth, "Wall_Right", new Vector3(right + (i == 2 ? Wall / 2 : 0), Height / 2, mz), new Vector3(Wall, Height, d), _boothWall);
+            if (i == 0) Box(booth, "Wall_Left", new Vector3(left - Wall / 2, Height / 2, mz), new Vector3(Wall, Height, d), _boothWall);
 
             // Emissive light panel on the back wall → silhouettes through frosted glass, zero real-time light cost.
             var lp = Box(booth, "LightPanel", new Vector3(mid, 1.45f, BoothBackZ - 0.01f), new Vector3(w - 0.15f, 2.1f, 0.02f), _panelLight); // full-width so side booths stay backlit from the centre
@@ -249,9 +249,13 @@ namespace Earwitness.EditorTools
         // ---------------------------------------------------------------- helpers
         static void MakeMaterials()
         {
-            _wall = Mat("M1_Wall", new Color(0.62f, 0.63f, 0.65f));
-            _floor = Mat("M1_Floor", new Color(0.22f, 0.23f, 0.25f));
-            _desk = Mat("M1_Desk", new Color(0.18f, 0.2f, 0.24f));
+            // Colours follow the Chisel renders of the control room (blue-grey paint, charcoal carpet tiles, dark laminate desk;
+            // see ART_BRIEF §3 and docs/art_ref). Booths: warm off-white per ART_BRIEF (the Chisel booth renders came out black).
+            _wall = Mat("M1_Wall", new Color(0.38f, 0.47f, 0.56f));
+            _boothWall = Mat("M1_BoothWall", new Color(0.72f, 0.68f, 0.6f));
+            _floor = Mat("M1_Floor", new Color(0.2f, 0.2f, 0.21f));
+            _desk = Mat("M1_Desk", new Color(0.2f, 0.18f, 0.16f));
+            _speaker = Mat("M1_SpeakerBlack", new Color(0.06f, 0.06f, 0.065f));
             _metal = Mat("M1_Metal", new Color(0.4f, 0.42f, 0.45f));
             _accent = Mat("M1_Accent_Button", new Color(0.95f, 0.55f, 0.15f));
             _doorMat = Mat("M1_Door", new Color(0.35f, 0.3f, 0.28f));
