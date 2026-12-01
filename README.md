@@ -24,6 +24,7 @@
 - 菜单 **Earwitness ▸ M0 ▸ Build Bootstrap Scene**：生成 `Assets/Scenes/M0_Bootstrap.unity`
 - 菜单 **Earwitness ▸ M1 ▸ Build Whitebox Scene**：生成 `Assets/Scenes/M1_SoundFactory.unity`（有 Chisel 的 GLB 时会自动放入道具并上材质）
 - 菜单 **Earwitness ▸ M1 ▸ Place Chisel Props**：只重放 Chisel 道具（规则见 `ChiselProps.cs`）
+- 菜单 **Earwitness ▸ M1 ▸ Bake Lighting**：重建灯光和光照探针并烘焙（`M1Lighting.cs`；重建场景时会自动执行）
 - 菜单 **Earwitness ▸ M1 ▸ Export Whitebox For Chisel (OBJ)**：导出白模给 Chisel（`Exports/Chisel/`）
 - 菜单 **Earwitness ▸ Build Quest APK**：输出 `Builds/Earwitness_Quest.apk`
 

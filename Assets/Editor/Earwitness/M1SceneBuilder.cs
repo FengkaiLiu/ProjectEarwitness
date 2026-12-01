@@ -45,7 +45,6 @@ namespace Earwitness.EditorTools
             var audio = new GameObject("AudioAnchors").transform; // consumed by M2 (spatial audio)
 
             BuildRig();
-            BuildLighting();
             BuildControlRoomShell(control);
             BuildGlassWall(control);
             BuildConsole(control, interact, audio);
@@ -55,6 +54,7 @@ namespace Earwitness.EditorTools
 
             MarkStatic(env.gameObject);
             ChiselProps.Place();                                                                 // display-only props from Marble Chisel, if imported
+            M1Lighting.Setup();                                                                  // baked lights + probes (Unity built-in only, WORKFLOW D21)
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             // M1 becomes the boot scene; keep M0 in the list but disabled.
@@ -65,6 +65,7 @@ namespace Earwitness.EditorTools
             };
             AssetDatabase.SaveAssets();
             Debug.Log("[Earwitness] M1 scene saved: " + ScenePath + "\n" + Stats());
+            M1Lighting.Bake();                                                                   // async in the editor; saves the scene when done
         }
 
         public static void BuildBatch()
@@ -73,7 +74,7 @@ namespace Earwitness.EditorTools
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
-        // ---------------------------------------------------------------- rig & light
+        // ---------------------------------------------------------------- rig (lighting lives in M1Lighting.cs)
         static void BuildRig()
         {
             var path = AssetDatabase.FindAssets("OVRCameraRig t:Prefab").Select(AssetDatabase.GUIDToAssetPath)
@@ -83,21 +84,6 @@ namespace Earwitness.EditorTools
             rig.name = "OVRCameraRig";
             var mgr = rig.GetComponent<OVRManager>();
             if (mgr != null) mgr.trackingOriginType = OVRManager.TrackingOrigin.FloorLevel;
-        }
-
-        static void BuildLighting()
-        {
-            // One unshadowed directional light from above/behind the booths; booth light panels are emissive (no real-time cost),
-            // so figures read as dark silhouettes through the frosted glass. 帧率优先 (Chunk 3 观点 1).
-            var light = new GameObject("Directional Light").AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 0.6f;
-            light.color = new Color(1f, 0.96f, 0.9f);
-            light.shadows = LightShadows.None;
-            light.transform.rotation = Quaternion.Euler(60f, 180f, 0f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.32f, 0.33f, 0.36f);
-            RenderSettings.fog = false;
         }
 
         // ---------------------------------------------------------------- control room
@@ -258,6 +244,9 @@ namespace Earwitness.EditorTools
             _speaker = Mat("M1_SpeakerBlack", new Color(0.06f, 0.06f, 0.065f));
             _metal = Mat("M1_Metal", new Color(0.4f, 0.42f, 0.45f));
             _accent = Mat("M1_Accent_Button", new Color(0.95f, 0.55f, 0.15f));
+            _accent.EnableKeyword("_EMISSION");                                                   // amber talk buttons stay readable in the dark room
+            _accent.SetColor("_EmissionColor", new Color(0.45f, 0.25f, 0.05f));
+            _accent.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             _doorMat = Mat("M1_Door", new Color(0.35f, 0.3f, 0.28f));
             _figure = Mat("M1_Figure", new Color(0.3f, 0.28f, 0.27f));
             _mannequin = Mat("M1_Mannequin", new Color(0.33f, 0.3f, 0.28f));                     // near-identical on purpose
@@ -296,6 +285,7 @@ namespace Earwitness.EditorTools
             m.renderQueue = (int)RenderQueue.Transparent;
             m.SetOverrideTag("RenderType", "Transparent");
             m.SetColor("_BaseColor", c);
+            m.SetColor("_Color", c);                   // legacy property the lightmapper reads for transmission (alpha 0.62 → light passes partly)
             EditorUtility.SetDirty(m);
             return m;
         }

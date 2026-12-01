@@ -137,6 +137,8 @@ namespace Earwitness.EditorTools
         {
             (new[] { "Tape" }, "Tape"),
             (new[] { "Cable", "Cord", "Harness", "Wire", "Conduit Drop", "Jack Plug" }, "Cable"),
+            (new[] { "Operator Monitor Display" }, "ScreenOn"),       // left on; M1Lighting puts a matching baked glow in front
+            (new[] { "Warning Monitor Display" }, "ScreenAlert"),     // server alarm: one of the two places red is allowed
             (new[] { "Display", "Screen", "VU Meter" }, "Screen"),
             (new[] { "Script Stand", "Mic Stand", "Boom", "Clutch" }, "Metal"),
             (new[] { "Archive Box" }, "Cardboard"),
@@ -157,6 +159,8 @@ namespace Earwitness.EditorTools
             { "Tape",         (new Color(0.62f, 0.62f, 0.6f),   0.35f, false) }, // silver duct tape
             { "Cable",        (new Color(0.05f, 0.05f, 0.05f),  0.3f,  false) },
             { "Screen",       (new Color(0.04f, 0.05f, 0.06f),  0.6f,  false) }, // switched-off displays
+            { "ScreenOn",     (new Color(0.08f, 0.12f, 0.19f),  0f,    true)  },
+            { "ScreenAlert",  (new Color(0.24f, 0.035f, 0.03f), 0f,    true)  },
             { "Metal",        (new Color(0.45f, 0.46f, 0.48f),  0.4f,  false) },
             { "Paper",        (new Color(0.8f, 0.78f, 0.72f),   0.05f, false) }, // printed scripts
             { "Poster",       (new Color(0.52f, 0.5f, 0.46f),   0.05f, false) }, // muted, no readable text
