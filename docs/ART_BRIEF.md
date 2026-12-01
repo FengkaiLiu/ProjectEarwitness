@@ -145,7 +145,7 @@ no fine text, 16:9.
 
 ## 6. Marble Chisel 风格描述
 
-在 Chisel 里用白模搭结构（或导入白模，见下文"待核实"），再用下面这段文字描述风格：
+在 Chisel 里导入白模作为结构（见下文"白模导入 Chisel"），再用下面这段文字描述风格：
 
 ```
 A cheap, hastily converted voice-recording studio inside a rental office, used by a scam ring and just
@@ -156,10 +156,11 @@ with only sparse foam squares, warm light boxes on the back walls. Grounded real
 no readable text.
 ```
 
-### 待核实，以及要你确认的事
+### 白模导入 Chisel
 
-- **白模怎么进 Chisel**：Chunk 2 记录 Chisel"用方块搭结构，并可导入已有资产"，但支持哪些导入格式本轮没有核实。如果需要从 Unity 导出白模，我可以只导出 `Environment/` 下的墙、地、天花板（导出格式等你查到 Chisel 支持什么再定）。
-- **导出格式**：只用 **mesh + collider mesh**，**不用 Gaussian splat**。Meta 建议一体机上 splat 不超过 15 万个、一次只渲染一个，而且碰撞检测不稳定（Chunk 1 Source Log）。
+- **支持的格式**：Chisel 可读取 GLB、GLTF、OBJ、FBX，以及 SVG / DXF 曲线（Fengkai 2026-11-30 确认）。
+- **已导出**：`Exports/Chisel/earwitness_m1_shell.obj`（要上风格的外壳，432 三角面）和 `earwitness_m1_layout_reference.obj`（完整布局，只作参考）。坐标约定和导出内容见 [Exports/Chisel/README.md](../Exports/Chisel/README.md)。用 OBJ 是因为不需要给 Unity 加导出包。
+- **导出给 Unity 时**：只用 **mesh + collider mesh**，**不用 Gaussian splat**。Meta 建议一体机上 splat 不超过 15 万个、一次只渲染一个，而且碰撞检测不稳定（Chunk 1 Source Log）。
 
 ## 7. 导回 Unity 的验收标准
 
@@ -179,6 +180,6 @@ no readable text.
 
 1. Fengkai 在头显里验收 M1 白模的布局和尺度。**布局改了就先改白模**，再做风格。
 2. 用 C1–C5 生成概念图，挑定风格（可以改 prompt）。
-3. 把白模和挑中的概念图交给 Chisel，用第 6 节的文字生成风格化外壳，导出 mesh 和 collider mesh。
+3. 在 Chisel 里导入 `Exports/Chisel/earwitness_m1_shell.obj`，配上挑中的概念图和第 6 节的文字生成风格化外壳，导出 mesh 和 collider mesh（GLB 或 FBX 都可以）。
 4. Claude 导入 Unity，按第 7 节验收，记录面数和帧率。
 5. 风格化外壳不影响 M2–M4 的玩法开发，可以和音频、交互并行推进。

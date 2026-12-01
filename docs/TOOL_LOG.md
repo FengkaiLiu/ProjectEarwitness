@@ -57,3 +57,4 @@
 | 27 | MCP `manage_camera screenshot` | 从玩家眼高（1.6 m）截正面和背面 | `Captures/m1_player_view_front.png`、`Captures/m1_player_view_back.png` | 磨砂玻璃后能看到人影，隔间 3 的模特与真人轮廓几乎相同（符合设计）；发现两个问题，见下一行 |
 | 28 | 手写 + MCP 重建 | 监听音箱朝向反了（160° → -40°，让喇叭正面朝玩家）；隔间背光板加宽到整个隔间宽度 | `M1SceneBuilder.cs` | 已修复并重新截图 |
 | 29 | 手写 | `docs/ART_BRIEF.md`：美术方向、不能变的玩法约束、元素分工、5 条概念图 prompt（C1–C5）、Chisel 风格描述、导回 Unity 的验收标准；WORKFLOW 新增决策 D16–D17 | `docs/ART_BRIEF.md`、`docs/WORKFLOW.md`、`README.md` | 草稿，等 Fengkai 改 |
+| 30 | 手写 + MCP `execute_menu_item` | `WhiteboxObjExporter.cs`：把 M1 白模导出成 OBJ + MTL，供 Marble Chisel 使用（Fengkai 确认 Chisel 读 GLB/GLTF/OBJ/FBX/SVG/DXF；选 OBJ 是因为不用给 Unity 加导出包）。导出两份：外壳（36 个物体、432 面）和完整布局参考（59 个物体、8,112 面）；转成右手坐标系（X 取反、翻转绕序） | `Assets/Editor/Earwitness/WhiteboxObjExporter.cs`、`Exports/Chisel/*` | 用 Python 独立校验：纯 ASCII；0 个面的绕序与法线不一致；尺寸 5.2 × 3.0 × 6.3 m 与白模一致。第一版文件头含非 ASCII 的破折号，已改 |
