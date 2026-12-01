@@ -40,6 +40,7 @@ namespace Earwitness.EditorTools
         static readonly Dictionary<string, (Vector3 offset, string why)> Nudge = new Dictionary<string, (Vector3, string)>
         {
             { "Back Left Wall Call-Center Script Chart", (new Vector3(0.15f, 0, 0), "covered a corner of Interactables/DoorKeypad") },
+            { "Operator Swivel Chair", (new Vector3(0.496f, 0, -1.724f), "Fengkai moved it against the door wall (2026-12-01); it stood 0.24 m beside the player's spot") },
         };
 
         [MenuItem("Earwitness/M1/Place Chisel Props")]
