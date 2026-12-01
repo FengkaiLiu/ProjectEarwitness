@@ -31,7 +31,8 @@
 - 菜单 **Earwitness ▸ M2 ▸ Set Up Spatial Audio** / **Bake Acoustics**：声源、声学材质、声学几何和地图（`M2AudioSetup.cs`；重建场景时会自动执行）
 - 菜单 **Earwitness ▸ Build Quest APK**：输出 `Builds/Earwitness_Quest.apk`
 
-**没有头显时测空间音频**：打开 `M1_SoundFactory`，戴耳机按 Play。三句测试语音自动轮流播放；按住鼠标右键拖动或按 Q / E 转头；1 / 2 / 3 单独播放，空格暂停或恢复自动播放。
+**没有头显时玩**：打开 `M1_SoundFactory`，戴耳机按 Play。按住鼠标右键拖动（或 Q / E）转头，鼠标左键按控制台上的按钮：先按 1 / 2 / 3 选隔间，再按 WHO / HOW / CODE 提问，ACCUSE 指认；指对后到身后的门禁输入密码。（M2/M3 的轮播测试 `M2_AudioTest` 还在场景里，默认停用。）
+- 菜单 **Earwitness ▸ M4 ▸ Set Up Game Flow**：对讲按钮、门禁、门轴、进度屏文字和 GameFlow（`M4FlowSetup.cs`；重建场景时会自动执行）
 
 ## 里程碑
 

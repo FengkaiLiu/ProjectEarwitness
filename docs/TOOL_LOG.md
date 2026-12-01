@@ -125,3 +125,16 @@ Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优�
 | 72 | 手写 + MCP | M2 的听音测试改用 M3 台词：每轮按"开场 → 你是谁 → 怎么来的 → 门禁密码 → 结尾"播三个隔间（AI 没有结尾句，那一轮不出声）；N 键跳到下一轮 | `Assets/Scripts/Earwitness/M2AudioTest.cs`、`M2AudioSetup.cs`、场景 | Play 模式里顺序正确 |
 | 73 | 排查 + 手写 | 对讲按钮材质的 `_EMISSION` 关键字被清掉（按钮在设备上不会亮）。URP 只有在材质 GI 标志含"自发光"时才保留这个关键字；改为 RealtimeEmissive（按钮不是静态物体，项目没开实时 GI，不影响烘焙），重建整个场景 | `M1SceneBuilder.cs`、`M1_Accent_Button.mat`、场景、光照和声学烘焙结果 | 关键字保留；重建流程含 M3 台词 |
 | 74 | Fengkai 实听 | M3 全部 15 句：文件和场景内轮播 | `docs/WORKFLOW.md`、`docs/MEASUREMENTS.md` | **M3 PC 端通过**（"Sounds right"）。头显内复听留到拿到头显后 |
+
+## M4 交互与流程（2026-12-01，先在 PC 上做）
+
+Fengkai 同意按默认方案开始 M4（对讲面板按钮、开场三句求救、约 4 分钟涨满的删除进度、门禁输入 3590 开门、手柄射线 / 鼠标、按钮只用英文和数字）。
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 75 | Grep（SDK 源码） | 确认 Meta Core SDK 的 `Oculus.VR` 程序集自动引用（运行时脚本可以直接用 OVRInput）；OVRCameraRig 里右手柄锚点叫 `RightControllerAnchor`，CenterEyeAnchor 带 MainCamera 标签 | — | 可用 |
+| 76 | 手写（运行时） | `PressableButton`（按下下沉、悬停变亮、只把命令交给 GameFlow）、`DesktopPointer`（没有头显时鼠标左键点按钮）、`ControllerRayPointer`（头显里右手柄射线 + 扳机，带震动）、`ToneUtil`（程序生成的按键声、警报、门禁提示音、AI 关机声）。ToneUtil 一开始用 `??=` 缓存音频：重开场景时 Unity 会卸载这些运行时音频，`??=` 看不出"已销毁"，改成 Unity 的空值判断 | `Assets/Scripts/Earwitness/*` | — |
+| 77 | 手写（运行时） | `GameFlow`：开场三句求救 → 调查（选隔间、问 WHO / HOW / CODE、ACCUSE）→ 指错进度 +10 个百分点并响警报 → 指对：监听音箱关机声，证人 1"真的不是人？"，证人 2 报出密码，删除进度停止 → 门禁输入 3590 开门 → 结尾旁白 → THE END；进度满 → 失败；结束或失败后按任意按钮重开。揭晓后再问证人 2 密码会重复说一遍 | `Assets/Scripts/Earwitness/GameFlow.cs` | — |
+| 78 | 手写（编辑器）+ MCP 重建 | `M4FlowSetup`：对讲面板加 WHO / HOW / CODE / ACCUSE 四个按钮和标签；门禁加 12 个按键和显示屏；门加转轴（向屋内开 95°）；进度屏加百分比和状态文字；接好 GameFlow 的引用；加鼠标指针和手柄射线；停用 M2 的轮播测试（还在场景里）。`M1SceneBuilder.Build` 在光照烘焙前调用它。进度条原本在 Environment 下被标成静态（静态合批后缩放无效），清掉静态标记 | `Assets/Editor/Earwitness/M4FlowSetup.cs`、`M1SceneBuilder.cs`、`Assets/Materials/M4/*`、场景、烘焙结果 | — |
+| 79 | MCP 截图 | 第一版：问题按钮灰底黑字看不清；门禁键盘左右反了（玩家面朝 -Z，右手边是世界 -X）；编辑模式下射线线条一直显示。都已修正；重复运行 M4 设置时找不到已挪到转轴下的门，改为在子孙里查找 | `M4FlowSetup.cs`、`Captures/m4_intercom_panel.png`、`Captures/m4_keypad.png` | 修正后截图正常 |
+| 80 | MCP（Play 模式自动操作，4 倍速） | 先确认 19 个按钮从玩家眼睛的位置都能打中（编辑模式下要先 `Physics.SyncTransforms()`，否则射线全部落空）。然后走完整流程：开场三句 → 选隔间 1 问 WHO（播 w1_who）→ 指认隔间 1：进度 24.1% → 34.1% → 指认隔间 3：关机声、w1_end、w2_end，进度停在 47.1% → 输入 1234 显示 DENIED → 输入 3590：门转到 95°、播结尾旁白、THE END → 按任意按钮重开（状态回到开场、门关上）→ 把涨满时间临时改成 2 秒：EVIDENCE WIPED | — | **全部通过**，控制台没有错误。没测：真实手柄射线（要头显）、鼠标实际点击（要人操作） |
