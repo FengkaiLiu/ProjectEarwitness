@@ -209,6 +209,17 @@ namespace Earwitness.EditorTools
                 pts.Add(new Vector3(cx + dx, y, z));
             var go = new GameObject(ProbesName);
             go.AddComponent<LightProbeGroup>().probePositions = pts.ToArray();
+            Debug.Log($"[Earwitness] Light probes: {pts.Count}.");
+            AnchorOutsideProbes();
+        }
+
+        /// <summary>Re-run after adding objects (M1SceneBuilder calls it once everything is built).</summary>
+        public static void AnchorOutsideProbes()
+        {
+            var go = GameObject.Find(ProbesName);
+            if (go == null) return;
+            var oldAnchors = go.transform.Find("ProbeAnchors");
+            if (oldAnchors != null) Object.DestroyImmediate(oldAnchors.gameObject);
 
             // Objects mounted on a wall (door, keypad, posters) have their centre a few cm outside the probe hull, where
             // Unity falls back to ambient only (measured: 0.004 vs 0.09 just inside). Give each such renderer a probe anchor
@@ -237,7 +248,7 @@ namespace Earwitness.EditorTools
                     n++;
                 }
             }
-            Debug.Log($"[Earwitness] Light probes: {pts.Count}; probe anchors for {n} wall-mounted renderers.");
+            Debug.Log($"[Earwitness] Probe anchors for {n} renderers outside the probe hull.");
         }
 
         static void Area(Transform parent, string name, Vector3 pos, Quaternion rot, Vector2 size, Color c, float intensity, float range, List<string> log)

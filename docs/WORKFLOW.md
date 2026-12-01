@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度（2026-12-01）：**M0–M4 的 PC 端部分都已完成并由 Fengkai 验收**。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程已用 MCP 自动走通，Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。下一个是 M5 声纹鉴定仪。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
+- 当前进度（2026-12-01）：**M0–M4 的 PC 端部分都已完成并由 Fengkai 验收；M5 声纹鉴定仪已做完、读数已用 MCP 核对，等 Fengkai 试用**。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -34,10 +34,11 @@ flowchart TD
     LIGHT --> M2
     M2 --> M3[M3 语音<br/>CosyVoice 3 本地生成<br/>证人加气息，AI 抹平]
     M3 --> M4[M4 交互与流程<br/>对讲 / 指认 / 进度 / 门禁 / 结局]
-    M4 --> STOP([M4 PC 端已验收<br/>下一个：M5 声纹鉴定仪<br/>头显验收等拿到 Quest 3])
+    M4 --> M5[M5 声纹鉴定仪<br/>对准声源看波形、气息、微抖动]
+    M5 --> STOP([停在 M5：等 Fengkai 试用<br/>头显验收等拿到 Quest 3])
 ```
 
-每次重建场景（菜单 Earwitness ▸ M1 ▸ Build Whitebox Scene）都按这条线从头生成：白模 → Chisel 道具与材质 → 灯光和探针 → 音频 → M4 流程 → 烘焙光照 → 烘焙声学。
+每次重建场景（菜单 Earwitness ▸ M1 ▸ Build Whitebox Scene）都按这条线从头生成：白模 → Chisel 道具与材质 → 灯光和探针 → 音频 → M4 流程 → M5 鉴定仪 → 探针锚点 → 烘焙光照 → 烘焙声学。
 
 每个阶段结束都做一次 Git 提交，提交说明格式为 `[工具] 做了什么 —— 为什么`（Chunk 7 工作规则 2）。
 
@@ -207,6 +208,21 @@ Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优�
 
 删除进度从 5% 开始，约 4 分钟涨满。头显里用右手柄射线 + 扳机，没有头显时用鼠标左键（右键转头）。用 MCP 在 Play 模式里自动操作，4 倍速走完了全部分支（TOOL_LOG #80）。
 
+### 阶段 16：M5 声纹鉴定仪（TOOL_LOG #83–#88）
+
+按 Fengkai 同意的默认方案做（D32）。鉴定仪放在控制台左侧；拿起来对准一个声源，屏幕显示那个声源**最近一句**的波形和两根指示条：
+
+| 对准 | 屏幕显示 | MICRO-JITTER | BREATH |
+| --- | --- | --- | --- |
+| 隔间 1 的人影 | 证人 1 的最近一句 | 中（0.42–0.71） | 有 |
+| 隔间 2 的人影 | 证人 2 的最近一句 | 高（0.78–1.00） | 有 |
+| 隔间 3 的人影 | **NO SIGNAL**：那里根本没有声音发出 | — | — |
+| 控制台左端的音箱 | "隔间 3"的最近一句 | **低（0.08–0.27）** | **无** |
+
+MICRO-JITTER 是 Praat 实测的 jitter，三个角色之间没有重叠。BREATH 原计划也从音频测，但吸气声和停顿里的噪声分不开（TOOL_LOG #84），改为按生成时插入的气息标记显示，并如实标注（D33）。特征都离线算好，存在 `Assets/Resources/Earwitness/voice_features.json`，运行时不跑 Praat。
+
+拿法：头显或 XR Simulator 里，右手柄靠近按握把；任何时候都可以按住 V 把它举到眼前。测试中发现本机的 **Meta XR Simulator 在运行**，它会让场景自动进入"头显模式"（鼠标指针和桌面转头停用、手柄射线出现），这是按设计的切换（D34）。
+
 ## 决策记录
 
 | # | 决策 | 考虑过的选项 | 选择与理由 | 谁定 | 可逆性 |
@@ -241,6 +257,9 @@ Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优�
 | D28 | 参考录音带情绪、而且是文言文朗诵 | 直接用整段；只切最平的一段直接克隆台词；先用最平的一段生成一段平静的现代口语，再用它克隆台词 | **两步**：先切出唯一没有情绪标签的 11.7 s，再用 CosyVoice 生成平静的现代口语参考（A / B 两版由 Fengkai 挑），之后证人 2 和隔间 3 都从这段生成。原因：CosyVoice 会照搬参考录音的韵律，直接用朗诵腔克隆台词会像在念课文 | Fengkai 提议、Claude 细化 | 换参考文件即可 |
 | D29 | 台词怎么生成、真假差别放在哪 | 只靠文本里的气息标记；只靠后处理；两者都用 | **两者都用**：证人台词插入 CosyVoice 支持的气息标记（有活人感），AI 台词不插、再用 WORLD 重合成把 F0 和振幅抹平。参数按 Praat 实测选定（TOOL_LOG #71），台词文字不改。全部用 `inference_instruct2` 加自由文本情绪指令 | Claude，按 Chunk 7 M3 | 改 `script_m3.json` 和 `gen_m3_lines.py` 的常量 |
 | D30 | 手柄交互用什么 | Meta Interaction SDK（射线 / 戳按钮组件，配置较重）；Core SDK 的 OVRInput 自己做射线 | **OVRInput 自己做射线 + 扳机**：Chunk 7 规则 7"先能玩"；按钮都是普通 collider，鼠标和手柄共用同一个按钮组件；以后要手势交互再换 Interaction SDK | Claude | 换指针组件即可，按钮和流程不变 |
+| D32 | 声纹鉴定仪怎么用 | 固定在控制台上的仪表；手持对准；自动显示正在说话的声源 | **手持对准**：玩家必须把它对着"声音来的地方"，对准隔间 3 的人影会得到 NO SIGNAL，对准音箱才有读数，把 M2 的"声源位置不符"线索又强化了一次 | Fengkai 同意（"Start M5"） | 改 `VoiceAnalyzer` 的目标列表 |
+| D33 | BREATH 指示条的依据 | 音频检测吸气；生成时插入的气息标记；去掉这根条 | **生成时的气息标记，并如实标注**：音频检测分不开吸气和停顿噪声（真人 −24 至 −36 dB，AI −28 至 −37 dB），用它会让 AI 也显示"有气息"。jitter 是实测，仍是主要依据。以后如果要"可测量的气息"，需要在后期给证人台词混入可听见的吸气，再请 Fengkai 重新听 | Claude | 改 `gen_voice_features.py` 的 breath_bar |
+| D34 | 本机开着 XR Simulator 时怎么办 | 强制桌面模式；按 XR 设备是否活动自动切换 | **自动切换**：模拟器活动时走头显逻辑（手柄射线、握把），同时保留 V 键举起鉴定仪，因为模拟器里的手柄用鼠标不好操作 | Claude | 改 `XRSettings.isDeviceActive` 的判断 |
 | D31 | M4 的流程参数 | 见 2026-12-01 的默认方案表 | 按默认：对讲面板上选隔间再提问 / 指认；开场三句；5% 起、约 4 分钟涨满；门禁输入 3590；按钮只用英文和数字 | Fengkai 同意（"Start M4"） | 改 `GameFlow` 上的参数 |
 
 ## 意外情况与处理
@@ -265,6 +284,9 @@ Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优�
 | 门禁键盘左右反了 | 按玩家朝向重算 X 方向 | 面朝 -Z 时右手边是世界 -X；面向玩家的东西要按玩家视角排 |
 | 进度条在 Environment 下被标成静态 | M4 设置里清掉静态标记 | 运行时要动的东西不能静态合批 |
 | 编辑模式下射线全部落空 | 先 `Physics.SyncTransforms()` | 用 MCP 在编辑模式下做物理查询前要同步 |
+| 吸气声从音频里测不出来 | BREATH 条改用生成标记，如实标注（D33） | 设计依赖的特征要先测一遍能不能区分，再定指示条 |
+| XR Simulator 在运行时场景进入头显模式 | 按设计切换；V 键两种模式都能用（D34） | 测试前先看 XR 设备是否活动，别把模拟器状态当成 bug |
+| 截图里标签和指示条看起来没对齐 | 读本地坐标确认是透视错觉，不改 | 斜着看的截图不能用来量对齐 |
 | WORKFLOW 的阶段 11–15 没写进去（TOOL_LOG #81） | 从 git 历史定位到丢标题的提交，补回全部内容 | 文档替换必须先检查目标存在；写完要回读核对，不能只看脚本输出"ok" |
 
 ## 人机分工（截至 M4）
@@ -312,8 +334,9 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 ## 下一步
 
 1. ~~Fengkai 在 PC 上亲手玩 M4~~：已完成（"对于 demo 来说 works"）。
-2. Fengkai 确认后开始 **M5 声纹鉴定仪**：手持道具对准声源时显示波形和"气息 / 微抖动"指示条；特征值用 `Tools/VoiceGen/measure_voice.py`（Praat）离线算好存成 JSON。注意证人 1 的 HNR 天生偏高（阶段 14）。
-3. **拿到头显后**一次性补做：请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0）→ `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）→ M1 尺度与舒适度（含椅子是否挡门禁）、OVR Metrics ≥ 72 fps、M2/M3 复听、M4 手柄射线。
+2. ~~M5 声纹鉴定仪~~：已做完（阶段 16），等 Fengkai 试用（README"没有头显时玩"：按住 V）。
+3. Fengkai 确认后进入 **M6 性能与试玩**：OVR Metrics 帧率、三角面数、至少 3 位真人试玩（需要头显）。
+4. **拿到头显后**一次性补做：请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0）→ `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）→ M1 尺度与舒适度（含椅子是否挡门禁）、OVR Metrics ≥ 72 fps、M2/M3 复听、M4 手柄射线。
 
 ## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
 
@@ -339,5 +362,13 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] 从开场到结局的完整流程（MCP 自动操作走通，TOOL_LOG #80）
 - [x] Fengkai 在 PC 上用鼠标亲手玩一遍："对于 demo 来说 works"（2026-12-01）；4 分钟和指错 +10% 保持默认
 - [ ] 头显里用手柄射线玩一遍（拿到头显后）
+
+## M5 验收清单（Chunk 7：玩家能否看懂指示）
+
+- [x] 手持道具对准声源时显示该段语音的波形和"气息 / 微抖动"指示条
+- [x] 特征值离线计算（Praat，parselmouth），存成 JSON 供 Unity 读取
+- [x] 读数正确：AI 的 MICRO-JITTER 低、无 BREATH；两位证人都高于 AI；隔间 3 的人影 NO SIGNAL（MCP 核对，TOOL_LOG #87）
+- [ ] Fengkai 试用：看不看得懂，屏幕大小和位置是否合适
+- [ ] 头显里用手柄握把拿起来试（拿到头显后）
 
 后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。

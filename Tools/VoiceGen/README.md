@@ -59,6 +59,7 @@ uv pip install --python "$T\.venv\Scripts\python.exe" -r "$R\requirements_win.tx
 | `script_m3.json` | 台词表（Chunk 7 原文 + 气息标记 + 情绪指令） |
 | `gen_m3_lines.py [ids…]` / `--repost` | 生成全部台词（固定种子、Whisper 核对、后处理、生成记录）；`--repost` 只重做后处理和测量 |
 | `measure_voice.py <wav 或目录>` | Praat 的 jitter / shimmer / HNR / F0（需要 `praat-parselmouth==0.4.7`） |
+| `gen_voice_features.py [--check]` | M5 鉴定仪的数据：每句的 Praat 指标、波形包络、两根指示条的值，写进 `Assets/Resources/Earwitness/voice_features.json`（BREATH 来自生成标记，见脚本开头） |
 
 ```powershell
 uv pip install --python "$T\.venv\Scripts\python.exe" "praat-parselmouth==0.4.7" -c "$R\constraints_win.txt"

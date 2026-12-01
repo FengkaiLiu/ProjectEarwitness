@@ -140,3 +140,16 @@ Fengkai 同意按默认方案开始 M4（对讲面板按钮、开场三句求救
 | 80 | MCP（Play 模式自动操作，4 倍速） | 先确认 19 个按钮从玩家眼睛的位置都能打中（编辑模式下要先 `Physics.SyncTransforms()`，否则射线全部落空）。然后走完整流程：开场三句 → 选隔间 1 问 WHO（播 w1_who）→ 指认隔间 1：进度 24.1% → 34.1% → 指认隔间 3：关机声、w1_end、w2_end，进度停在 47.1% → 输入 1234 显示 DENIED → 输入 3590：门转到 95°、播结尾旁白、THE END → 按任意按钮重开（状态回到开场、门关上）→ 把涨满时间临时改成 2 秒：EVIDENCE WIPED | — | **全部通过**，控制台没有错误。没测：真实手柄射线（要头显）、鼠标实际点击（要人操作） |
 | 81 | git 历史排查 + 手写（文档修补） | Fengkai 提醒检查文档。核对发现 WORKFLOW 缺了"## 决策记录"标题和阶段 11–15：在 `09b2f77`（导入 Chisel 道具）插入阶段 10 时，替换文本漏了这个标题；之后每次都是"在这个标题前插入新阶段"，而那几处替换没加检查，找不到标题就静默跳过。TOOL_LOG（#1–#80）、决策表（D1–D31）、MEASUREMENTS、README、ART_BRIEF 都逐项核对过，是完整的。补回标题和阶段 11–15，并更新已过时的当前进度、文档地图、总流程图、人机分工、下一步；D15 挪回 D16 之前 | `docs/WORKFLOW.md`、本表 | 以后每处文档替换都先检查目标存在，找不到就报错 |
 | 82 | Fengkai 亲手玩（编辑器 Play 模式，鼠标） | 从开场到结局走一遍 M4 | `docs/WORKFLOW.md`、`docs/MEASUREMENTS.md` | **M4 PC 端通过**（"对于 demo 来说 works"），参数保持默认。手柄射线留到拿到头显后 |
+
+## M5 声纹鉴定仪（2026-12-01，先在 PC 上做）
+
+Fengkai 同意按默认方案开始 M5（控制台上的手持鉴定仪；对准声源显示最近一句的波形、BREATH 和 MICRO-JITTER；特征离线算好存成 JSON）。
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 83 | Python + Praat（parselmouth） | `gen_voice_features.py`：对 15 句算 Praat 指标和 64 点波形包络。逐句看 jitter：AI 1.32–1.58%，证人 1 1.79–2.19%，证人 2 2.29–2.71%，**AI 的最大值低于真人的最小值**。MICRO-JITTER 条 = (jitter − 1.2) / (2.6 − 1.2)，AI 读数 0.08–0.27，证人 1 0.42–0.71，证人 2 0.78–1.00 | `Tools/VoiceGen/gen_voice_features.py` | jitter 能可靠区分 |
+| 84 | Python + Praat | 写了基于音频的吸气检测（无声带振动、高于噪声底、≥ 0.15 s 的片段），结果不可靠：AI 停顿里测出 1–2 次"吸气"，`w1_open`、`w2_open` 开头标了急促吸气却测不出。对比原始音频（裁剪前）开头也没有可测的吸气；真人片段比说话音量低 24–36 dB，AI 停顿残留噪声低 28–37 dB，完全重叠。**BREATH 条改为按生成时插入的气息标记显示（生成记录，不是测量）**，检测结果仍存进 JSON 作对照（D33） | `gen_voice_features.py` | 如实标注在脚本头、JSON 和本文档 |
+| 85 | 手写 | Unity 的 JsonUtility 不支持字典和嵌套数组：JSON 改为每句一条记录的列表（带 `id`），检测片段改成 `{t, d}` 对象 | `Assets/Resources/Earwitness/voice_features.json` | Unity 能直接读 |
+| 86 | 手写（运行时 + 编辑器） | `VoiceAnalyzer`：在正前方 12° 锥形范围内挑目标（隔间 1、2 的人影，隔间 3 的人影，控制台音箱）；显示该声源最近一句的波形（说话时有播放指针）、两根指示条和 jitter 读数；**对准隔间 3 的人影显示 NO SIGNAL**（那里根本没有声音发出）。拿法：头显 / 模拟器里右手柄靠近按握把；任何时候按住 V 举到眼前。`M5AnalyzerSetup`：在控制台左侧做一个白模鉴定仪（屏幕在背面朝持有者、正面有探头、48 根波形条、无 collider 以免挡住按钮射线），接好目标、数据和手柄 / 头部锚点；`M1SceneBuilder.Build` 在 M4 之后调用 | `Assets/Scripts/Earwitness/VoiceAnalyzer.cs`、`Assets/Editor/Earwitness/M5AnalyzerSetup.cs`、`Assets/Materials/M5/*`、`M1SceneBuilder.cs`、场景 | — |
+| 87 | MCP（Play 模式，直接驱动扫描） | 四个目标的读数：隔间 1 → w1_open，jitter 1.79%，BREATH 满、MICRO-JITTER 0.42；隔间 2 → w2_open，2.38%，满、0.84；隔间 3 的人影 → NO SIGNAL；控制台音箱 → ai_open，1.37%，0.05、0.12；对准天花板 → NO TARGET。测试中发现：**Meta XR Simulator 正在运行**（OpenXR 运行时日志 "Runtime Name: Meta XR Simulator"），XR 设备变为活动，鼠标指针和桌面转头自动停用、手柄射线出现，这是按设计的切换；因为模拟器里的手柄用鼠标不好操作，V 键改为在两种模式下都能用 | `VoiceAnalyzer.cs`、`Captures/m5_analyzer_speaker.png`、`Captures/m5_analyzer_booth2.png` | 读数全部正确 |
+| 88 | 排查 + 手写 | 探针锚点原本在 M4 / M5 的物体生成之前算，门禁按键等新物体没有锚点：拆成单独的 `M1Lighting.AnchorOutsideProbes()`，重建场景时在最后再跑一次（101 → 113 个）。截图里标签看起来比指示条低 / 高，读出本地坐标后确认文字网格中心就在锚点上，是鉴定仪斜着拿时的透视错觉，标签位置保持与指示条同高 | `M1Lighting.cs`、`M1SceneBuilder.cs`、`M5AnalyzerSetup.cs` | 重建后正常 |

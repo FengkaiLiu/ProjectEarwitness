@@ -1,0 +1,110 @@
+# EARWITNESS M5 — offline voice features for the in-game voice analyser (Chunk 7 M5: "特征值离线计算 … 存成 JSON 供 Unity 读取").
+# For every clip in Assets/Audio/M3_Voices: Praat jitter / shimmer / HNR / F0 (measure_voice.py), an audio-based breath count,
+# and a 64-point waveform envelope. Writes Assets/Resources/Earwitness/voice_features.json: a list of clips with an "id"
+# (= AudioClip name), flat fields only, so Unity's JsonUtility can read it (no dictionaries, no nested arrays).
+#
+# Indicator mapping (shown as two bars on the analyser):
+#   MICRO-JITTER = clamp((jitter% - 1.2) / (2.6 - 1.2)). Measured: AI 1.32–1.58 %, witness 1 1.79–2.19 %, witness 2 2.29–2.71 %,
+#                  so the AI always reads low and both humans read clearly higher. Jitter, not HNR: witness 1's voice is
+#                  naturally "clean" (high HNR, low shimmer) and would be misread as synthetic (WORKFLOW 阶段 14).
+#   BREATH       = 0 tags → 0.05, 1 → 0.6, 2+ → 1.0, from the breath tags actually used to GENERATE the line
+#                  ([breath] / [quick_breath] / [sigh] in script_m3.json). This is generation metadata, NOT a measurement:
+#                  an audio breath detector (unvoiced runs ≥ 0.15 s above the noise floor) could not separate breaths from
+#                  pause noise — human runs sit 24–36 dB below speech, AI pause residue 28–37 dB (TOOL_LOG #84, WORKFLOW D33).
+#                  The detector output is still stored ("breath_runs_detected") for transparency.
+# Usage: python gen_voice_features.py [--check]   (--check prints detection vs. script tags and writes nothing)
+import glob
+import json
+import os
+import sys
+
+import numpy as np
+import parselmouth
+import soundfile as sf
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+from measure_voice import measure
+
+project = os.path.abspath(os.path.join(here, "..", ".."))
+clips_dir = os.path.join(project, "Assets", "Audio", "M3_Voices")
+out_path = os.path.join(project, "Assets", "Resources", "Earwitness", "voice_features.json")
+script = json.load(open(os.path.join(here, "script_m3.json"), encoding="utf-8"))
+tags = {l["id"]: sum(l["text"].count(t) for t in ("[breath]", "[quick_breath]", "[sigh]")) for l in script["lines"]}
+speaker = {l["id"]: l["speaker"] for l in script["lines"]}
+
+J_LO, J_HI = 1.2, 2.6
+MIN_BREATH_S = 0.15
+FRAME = 0.01
+
+
+def breaths(path):
+    snd = parselmouth.Sound(path)
+    inten = snd.to_intensity(minimum_pitch=100, time_step=FRAME)
+    pitch = snd.to_pitch(time_step=FRAME, pitch_floor=75, pitch_ceiling=500)
+    times = inten.xs()
+    db = np.array([inten.get_value(t) or -200 for t in times])
+    f0 = np.array([pitch.get_value_at_time(t) for t in times])
+    voiced = ~np.isnan(f0)
+    speech = np.percentile(db[voiced], 90) if voiced.any() else db.max()
+    floor = speech - 40.0
+    cand = (~voiced) & (db > floor) & (db < speech - 8.0)
+    runs, n, start = [], 0, None
+    for i, c in enumerate(np.append(cand, False)):
+        if c and start is None:
+            start = i
+        elif not c and start is not None:
+            if (i - start) * FRAME >= MIN_BREATH_S:
+                runs.append({"t": round(times[start], 2), "d": round((i - start) * FRAME, 2)})
+            start = None
+    return runs
+
+
+def envelope(path, points=64):
+    x, sr = sf.read(path)
+    x = x if x.ndim == 1 else x.mean(1)
+    chunks = np.array_split(np.abs(x), points)
+    env = np.array([c.max() if len(c) else 0.0 for c in chunks])
+    return [round(float(v), 3) for v in env / max(env.max(), 1e-6)], round(len(x) / sr, 2)
+
+
+def clamp01(v):
+    return max(0.0, min(1.0, v))
+
+
+rows = {}
+for path in sorted(glob.glob(os.path.join(clips_dir, "*.wav"))):
+    cid = os.path.splitext(os.path.basename(path))[0]
+    m = measure(path)
+    b = breaths(path)
+    env, dur = envelope(path)
+    rows[cid] = {
+        "id": cid,
+        "speaker": speaker.get(cid, "?"),
+        "duration_s": dur,
+        "jitter_local_pct": round(m["jitter_local_pct"], 3),
+        "shimmer_local_pct": round(m["shimmer_local_pct"], 3),
+        "hnr_db": round(m["hnr_db"], 2),
+        "f0_mean_hz": round(m["f0_mean_hz"], 1),
+        "breath_tags": tags.get(cid, 0),
+        "breath_runs_detected": b,   # audio detector, reference only (see header)
+        "jitter_bar": round(clamp01((m["jitter_local_pct"] - J_LO) / (J_HI - J_LO)), 3),
+        "breath_bar": 0.05 if tags.get(cid, 0) == 0 else (0.6 if tags.get(cid, 0) == 1 else 1.0),
+        "envelope": env,
+    }
+
+print(f"{'clip':9} {'spk':4} {'jitter':>6} {'j-bar':>5} {'tags':>4} {'b-bar':>5}  detected (reference)")
+for cid, r in rows.items():
+    runs = [(x["t"], x["d"]) for x in r["breath_runs_detected"]]
+    print(f"{cid:9} {r['speaker']:4} {r['jitter_local_pct']:6.2f} {r['jitter_bar']:5.2f} {r['breath_tags']:4d} {r['breath_bar']:5.2f}  {runs}")
+
+if "--check" not in sys.argv:
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    doc = {
+        "_about": "EARWITNESS voice analyser data (M5). Generated by Tools/VoiceGen/gen_voice_features.py from Assets/Audio/M3_Voices; do not edit by hand.",
+        "jitter_bar_range_pct": [J_LO, J_HI],
+        "breath_bar_source": "generation breath tags (not measured); see Tools/VoiceGen/gen_voice_features.py header",
+        "clips": list(rows.values()),
+    }
+    json.dump(doc, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("wrote", os.path.relpath(out_path, project))

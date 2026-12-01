@@ -57,6 +57,8 @@ namespace Earwitness.EditorTools
             M1Lighting.Setup();                                                                  // baked lights + probes (Unity built-in only, WORKFLOW D21)
             bool hasAudio = M2AudioSetup.Setup();                                                   // M2: HRTF sources + acoustic geometry/map (needs the test clips)
             if (hasAudio) M4FlowSetup.Setup();                                                     // M4: intercom, keypad, door, game flow (needs the M3 lines)
+            if (hasAudio) M5AnalyzerSetup.Setup();                                                 // M5: hand-held voice analyser (needs the features JSON)
+            M1Lighting.AnchorOutsideProbes();                                                    // again, now that M4/M5 objects exist
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             // M1 becomes the boot scene; keep M0 in the list but disabled.
