@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度：**M0 环境**的 PC 端部分已完成；**M1 白模场景**已生成，加入了 Chisel 道具并上了纯色材质，在 PC 上用截图检查过。两者的头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**，2026-12-01 确认）。
+- 当前进度（2026-12-01）：**M0–M4 的 PC 端部分都已完成**。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程已用 MCP 自动走通，等 Fengkai 亲手玩。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -18,25 +18,26 @@
 | [TOOL_LOG.md](TOOL_LOG.md) | 每一步的工具、改动文件、结果，以及版本核实表 | 查细节、复盘 |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | 需实测项目的结果 | 头显测试后 |
 | [ART_BRIEF.md](ART_BRIEF.md) | 美术方向、不能变的约束、概念图 prompt、Chisel 风格描述、导回 Unity 的验收标准 | 做概念图和 Chisel 之前 |
-| [README.md](../README.md) | 环境概览与常用菜单 | 快速上手 |
+| [README.md](../README.md) | 环境概览、常用菜单、没有头显时怎么玩 | 快速上手 |
+| [Tools/VoiceGen/README.md](../Tools/VoiceGen/README.md) | 本地 CosyVoice 3 的安装复现、踩过的坑、M3 生成脚本 | 重新生成台词时 |
+| [Exports/Chisel/README.md](../Exports/Chisel/README.md) | 白模 OBJ 的坐标约定和导出内容 | 再跑 Chisel 之前 |
+| [art_ref/](art_ref/) | Chisel 渲染的控制室参考图（配色依据） | 调材质时 |
 
 ## 总流程
 
 ```mermaid
 flowchart TD
-    A[读设计文档<br/>Chunk 0–7] --> B[检查本机环境]
-    B -->|只有 Unity 2022.3| C[核实版本<br/>Unity / Meta XR / MCP]
-    C --> D{决策：编辑器装在哪}
-    D -->|Fengkai：D 盘| E[Hub CLI 安装<br/>Unity 6.3 LTS + Android]
-    E --> F[手写工程骨架<br/>manifest / .mcp.json / 编辑器脚本]
-    F --> G[批处理：导入 → Quest 设置<br/>→ Meta Fix All → 生成场景]
-    G --> H[批处理：打包 APK]
-    H -->|没有 Quest| I[打开编辑器做 PC 预览]
-    I --> J[输入设置改为 Both]
-    J --> K[MCP 切到 stdio<br/>重启 Claude Code]
-    K --> L[通过 MCP 读场景和控制台<br/>修复 Required 项]
-    L --> M([停在 M0：等头显验收])
+    M0[M0 环境<br/>Unity 6.3 + Meta XR 209 + MCP] --> M1[M1 白模场景<br/>M1SceneBuilder]
+    M1 --> ART[美术支线<br/>白模 OBJ → Chisel → GLB 道具<br/>按名称上纯色材质]
+    ART --> LIGHT[烘焙光照<br/>Unity 自带，D21–D22]
+    M1 --> M2[M2 空间音频<br/>HRTF + Acoustic Ray Tracing<br/>隔间 3 从监听音箱出、干声]
+    LIGHT --> M2
+    M2 --> M3[M3 语音<br/>CosyVoice 3 本地生成<br/>证人加气息，AI 抹平]
+    M3 --> M4[M4 交互与流程<br/>对讲 / 指认 / 进度 / 门禁 / 结局]
+    M4 --> STOP([停在 M4：等 Fengkai 亲手玩<br/>头显验收等拿到 Quest 3])
 ```
+
+每次重建场景（菜单 Earwitness ▸ M1 ▸ Build Whitebox Scene）都按这条线从头生成：白模 → Chisel 道具与材质 → 灯光和探针 → 音频 → M4 流程 → 烘焙光照 → 烘焙声学。
 
 每个阶段结束都做一次 Git 提交，提交说明格式为 `[工具] 做了什么 —— 为什么`（Chunk 7 工作规则 2）。
 
@@ -141,9 +142,72 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 
 **上色**（TOOL_LOG #41–#43）：Chisel 只能导出灰模，另外能导出渲染图和 Splat。用控制室的渲染图当配色参考，在 Unity 里按物体名称分组上 11 个纯色材质（D20）。
 
+Fengkai 把操作员椅子挪到了门所在的墙边，已写进导入脚本，重建场景不会丢（TOOL_LOG #39）；Fengkai 点了 Meta Project Setup 的 Fix，打开了手势追踪支持（#40，D10 已更新）。
+
 **结论**：尺度和面数都没问题，但这次拿到的是**无贴图的灰模**：Chisel 补了大量叙事道具（服务器机架、海报、台词稿、坏日光灯、麦克风架、线缆），风格还没上。重复或违反第 2 节约束的物体全部用脚本隐藏，可交互物体仍然只有 Unity 里的那一份。
 
 
+### 阶段 11：烘焙光照（TOOL_LOG #44–#48）
+
+Fengkai 说明 Bakery 和 Magic Light Probes 暂时用不了，光照只用 Unity 自带的（D21）。看了上色后的截图，Fengkai 觉得光线不自然：全是单色，顶灯也不像在发光。原因是场景里只有一盏平行光加平坦环境光，灯具只是"亮色的面片"。改为在真实灯具的位置放面光源和点光源，用 Progressive GPU 全烘焙（D22）：
+
+| 光源 | 类型 | 说明 |
+| --- | --- | --- |
+| 控制室日光灯 | 矩形面光源 | 坏了一半：只有一根灯管亮；门上方那盏是坏的，所以门这一侧偏暗 |
+| 三个隔间的灯箱 | 矩形面光源，暖色 | 三个完全一样（隔间 3 不能看起来不同） |
+| 操作员显示器 / 服务器告警屏 / 机架状态灯 | 面光源 / 面光源 / 点光源 | 蓝 / 红（红色只用在告警和删除进度上）/ 绿 |
+
+调了三轮：日光灯太暗（面光源亮度要乘以面积，细灯管要给很高的强度）；Chisel 有 99 个网格没有 UV，被烘焙器跳过，改为只读探针；门、门禁、海报贴着墙，中心落在探针网格外，Unity 在网格外只给环境光，变成全黑，最后给它们设探针锚点。运行时没有实时光源，3 张 512² 光照贴图加 129 个探针。
+
+### 阶段 12：M2 空间音频（TOOL_LOG #49–#56）
+
+Fengkai 同意在拿到头显之前先在 PC 上做 M2，用耳机听。规格来自 [Chunk 7](<design/Chunk 7：Demo 实施说明.md>) 的 M2 一行和 [Chunk 5](<design/Chunk 5：游戏选题 EARWITNESS《耳证》.md>) 的线索表：
+
+| 声源 | 位置 | 房间声学 | 玩家应该听到 |
+| --- | --- | --- | --- |
+| 隔间 1 | 左边隔间人影的嘴部 | 开 | 声音来自左前方，隔着玻璃，带隔间的混响 |
+| 隔间 2 | 中间隔间人影的嘴部 | 开 | 声音来自正前方，带混响 |
+| "隔间 3" | **控制台左端的监听音箱**（隔间 3 在右边） | **关（干声）** | 看着右边的人影，声音却从左边近处来，而且没有隔间的回声 |
+
+做法：声源用 Meta XR Audio 的 HRTF；声学用 Acoustic Ray Tracing，几何只用白模（D16），人影用标签排除；隔间是硬墙（D17），控制室铺地毯、吸音天花板，让隔间的混响更明显。测试语音是 Windows 自带的语音合成（D23）。最大的坑是：**没有挂 MetaXRAudioReflection 效果的混音器，就没有任何房间声学**，第一次进 Play 时所有声音都是干声，是读插件参数才发现的（D24）。没有头显时用桌面鼠标转头（D25）。
+
+**结果**：Fengkai 戴耳机实听，"1 声音像在 1，2 像在 2，3 像在 speaker"（PC 端通过）。
+
+### 阶段 13：M3 语音生成环境（TOOL_LOG #57–#64）
+
+Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优先级）。官方只支持 Linux，锁定的 PyTorch 2.3.1 也跑不了 RTX 5080；实际在 Windows 上原生装通了（torch 2.7.1+cu128，D27），没有用 WSL2。文本规范化的资源要登录 modelscope 才能下载，所以台词里的数字写成汉字（D26）。环境、权重都在仓库外，复现步骤和踩过的坑见 [Tools/VoiceGen/README.md](../Tools/VoiceGen/README.md)。实测显存约 4 GB、速度约 1.25 倍实时。
+
+### 阶段 14：M3 参考录音与台词（TOOL_LOG #65–#74）
+
+**参考录音**：Fengkai 提供 ElevenLabs 克隆的本人声音（Harry）和证人 1 的声音（Anna Su，Fengkai 确认有授权）。两段都是带情绪标签的文言文朗诵；用 Whisper 对齐时间戳，切出没有情绪标签的约 12 秒，再生成平静的现代口语参考（D28）。A / B 两版里 Fengkai 选了 B（"更有活力，有活人感"）。
+
+**台词**：15 句全部用 CosyVoice 3 生成（D29），差别按 Chunk 7 设计：
+
+| 角色 | 参考 | 处理 | Praat 均值（jitter / shimmer / HNR） |
+| --- | --- | --- | --- |
+| 证人 1（大学生） | Anna B | 插入吸气、叹气标记 | 1.98% / 7.18% / 13.3 dB |
+| 证人 2（配音演员） | Harry B | 插入吸气标记 | 2.48% / 10.79% / 9.8 dB |
+| 隔间 3（AI） | Harry B（同上） | 不插标记；WORLD 重合成：F0 和频谱包络平滑、非周期成分减半 | **1.45% / 9.07% / 12.5 dB** |
+
+每句固定种子，用 Whisper 核对内容，生成参数（参考文件哈希、指令、种子、转写、Praat 指标）记在 `Tools/VoiceGen/m3_generation_log.json`。第一版"太完美"处理太弱，是换成 Praat 测量后才发现的。**给 M5 的提醒**：证人 1 是另一个人的声音，本身 shimmer 低、HNR 高；鉴定仪应以 jitter 为主，或者拿 AI 和证人 2 这一对来比。
+
+**结果**：Fengkai 听后确认"Sounds right"：证人 2 与隔间 3 像同一个人，真假差别听得出来。
+
+### 阶段 15：M4 交互与流程（TOOL_LOG #75–#80）
+
+按 Fengkai 同意的默认方案做（D30、D31）：
+
+| 环节 | 玩家做什么 | 游戏怎么反应 |
+| --- | --- | --- |
+| 开场 | 听 | 三个隔间依次求救；按任何隔间按钮可以跳过 |
+| 调查 | 按 1 / 2 / 3 选隔间，再按 WHO / HOW / CODE 提问 | 那个隔间回答（隔间 3 的回答从左边的监听音箱出来） |
+| 指认 | 选中一个隔间后按 ACCUSE | 指错：进度 +10 个百分点、警报；指对：音箱关机声 → 证人 1 惊讶 → 证人 2 报密码 → 进度停止 |
+| 开门 | 在门边的门禁输入 3590 | 门向屋内打开，播结尾旁白，THE END |
+| 失败 | — | 进度满 100%：EVIDENCE WIPED；按任意按钮重来 |
+
+删除进度从 5% 开始，约 4 分钟涨满。头显里用右手柄射线 + 扳机，没有头显时用鼠标左键（右键转头）。用 MCP 在 Play 模式里自动操作，4 倍速走完了全部分支（TOOL_LOG #80）。
+
+## 决策记录
 
 | # | 决策 | 考虑过的选项 | 选择与理由 | 谁定 | 可逆性 |
 | --- | --- | --- | --- | --- | --- |
@@ -161,9 +225,9 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | D12 | 现在做白模还是先出概念图 / Marble | 先用 LLM 或文生图出概念图、用 Marble 生成场景；先做白模 | **先做白模**：Chunk 7 工作规则 7"先能玩，再好看"；而且白模本身就是 Marble Chisel 的结构输入（Chunk 2 环节 2：人定布局、Chisel 上风格），所以它是概念和风格那一步的前置，不是跳过 | Claude 按 Chunk 7 规则，Fengkai 已提问 | 白模可随时作为 Chisel 输入 |
 | D13 | 怎么做出"磨砂玻璃后的人影" | 隔间里放实时灯光；背墙用自发光板 | **自发光背光板 + 一盏无阴影的平行光**：没有实时灯光的开销，人影靠背光形成剪影（Chunk 3 观点 1：帧率优先） | Claude | 改材质即可 |
 | D14 | 场景里的文字 | TextMeshPro（中文需要单独导入字体资产）；旧版 TextMesh 只放数字和英文 | **M1 只放数字和英文**：Quest 上的中文字体回退无法保证；中文 UI 到 M4 再用 TMP 字体资产解决 | Claude | M4 替换 |
+| D15 | 隔间 3 模特的外观 | 明显像假人；和真人几乎一样 | **几乎一样**（同样的轮廓，只多一个支架，而支架在窗台以下看不到）：看是看不出来的，必须靠听 | Claude，按 Chunk 5 的设计意图 | 改材质或形状即可 |
 | D16 | 风格化后声学几何用什么 | 用 Chisel 导出的风格化 mesh；继续用白模几何 | **继续用白模几何**：简单、封闭，M2 的混响和遮挡线索稳定、可调；风格化 mesh 只负责显示（ART_BRIEF 第 7 节） | Claude 建议，待 Fengkai 确认 | 换 Acoustic Geometry 的来源即可 |
 | D17 | 隔间的美术方向 | 专业录音棚（满墙吸音棉）；廉价临时隔间（硬墙为主） | **廉价临时、硬墙为主**：真证人的声音带混响才说得通；同时符合"诈骗团伙临时搭建"的故事 | Claude 建议，待 Fengkai 确认 | 改 prompt 即可 |
-| D15 | 隔间 3 模特的外观 | 明显像假人；和真人几乎一样 | **几乎一样**（同样的轮廓，只多一个支架，而支架在窗台以下看不到）：看是看不出来的，必须靠听 | Claude，按 Chunk 5 的设计意图 | 改材质或形状即可 |
 | D18 | 怎么把 GLB 导进 Unity | glTFast 最新版 6.21.0；编辑器验证版 6.14.1；用 Python 转成 OBJ（不加包） | **glTFast 6.14.1**：Unity 官方的 glTF 导入包；以后 Chisel 导出带贴图的版本时 OBJ 会丢材质；版本按 D3 用验证版 | Claude | 改 manifest 即可 |
 | D19 | Chisel 道具和可交互物体冲突时怎么办 | 手动在场景里删；改 GLB；导入脚本里按名单隐藏 / 挪动 | **导入脚本里按名单处理**：GLB 保持原样，重新导出后再跑一次就行，每条处理都有理由写在代码里；隐藏而不删除，Fengkai 想恢复只要勾选 | Claude | 改名单即可 |
 | D20 | 灰模怎么上风格 | 在 Unity 里按名称分组上纯色材质；用 Chisel 的 Splat；把渲染图投影烘焙到 mesh 上 | **Unity 按名称分组、纯色材质**：Chisel 的 mesh 只能导出灰模；Splat 在一体机上有 15 万个点、只能渲染一个的限制，碰撞也不稳（Chunk 1）；投影烘焙在没拍到的面上会穿帮。纯色材质最便宜，也最容易保证三个隔间一样。Chisel 渲染图只当配色参考 | Fengkai 提问、Claude 建议，Fengkai 同意 | 改 `ChiselProps` 里的规则和配色表 |
@@ -201,16 +265,17 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | 门禁键盘左右反了 | 按玩家朝向重算 X 方向 | 面朝 -Z 时右手边是世界 -X；面向玩家的东西要按玩家视角排 |
 | 进度条在 Environment 下被标成静态 | M4 设置里清掉静态标记 | 运行时要动的东西不能静态合批 |
 | 编辑模式下射线全部落空 | 先 `Physics.SyncTransforms()` | 用 MCP 在编辑模式下做物理查询前要同步 |
+| WORKFLOW 的阶段 11–15 没写进去（TOOL_LOG #81） | 从 git 历史定位到丢标题的提交，补回全部内容 | 文档替换必须先检查目标存在；写完要回读核对，不能只看脚本输出"ok" |
 
-## 人机分工（M0 实际情况）
+## 人机分工（截至 M4）
 
 对照 [Chunk 3](<design/Chunk 3：独立思考.md>) 的人机分工表：
 
 | 谁 | 做了什么 |
 | --- | --- |
-| Claude Code | 核实版本、安装编辑器、写脚本、批处理配置与打包、写 Git 提交和文档、通过 MCP 检查与修复 |
-| Fengkai | 选安装盘；装 XR Simulator；改输入设置并重启编辑器；切换 MCP 传输方式；跑 Chisel、下载渲染图、挪椅子；拿到头显后验收 |
-| 必须由人做、尚未做 | 头显内的尺度和舒适度判断、OVR Metrics 帧率截图 |
+| Claude Code | 核实版本、安装编辑器和语音环境、写全部生成脚本（场景、道具、材质、光照、音频、语音、流程）、批处理与打包、通过 MCP 检查和自动走流程、写 Git 提交和文档 |
+| Fengkai | 选安装盘；装 XR Simulator；改输入设置；切换 MCP 传输方式；跑 Chisel、下载渲染图；挪椅子；提供并授权参考录音；选参考版本；戴耳机验收 M2、M3；提出光照、文档等反馈 |
+| 必须由人做、尚未做 | 头显内的尺度和舒适度、OVR Metrics 帧率、M2/M3 头显复听、M4 亲手玩和手柄射线、3 位试玩者盲听与指认（M6） |
 
 ## 从零复现 M0
 
@@ -246,10 +311,9 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 
 ## 下一步
 
-1. **Fengkai 头显验收**（拿到头显后；在此之前只做 PC 端检查）：先请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0），然后打开开发者模式、用 USB 连接后安装：
-   `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）
-2. **M1 头显验收**（Chunk 7）：尺度是否自然，是否头晕。重点看控制台的高度和距离、窗台高度、三个隔间里的人影能不能看清；椅子是否妨碍伸手按门禁键盘（TOOL_LOG #39）；帧率 ≥ 72 fps。
-3. 两项验收都通过、得到确认后，开始 **M2 空间音频**：把声源挂到 `AudioAnchors/` 上，开启 HRTF，烘焙 Acoustic Ray Tracing。
+1. **Fengkai 在 PC 上亲手玩 M4**（鼠标，见 README"没有头显时玩"）：能否走通、紧张感够不够、4 分钟是否合适。
+2. 确认后开始 **M5 声纹鉴定仪**：手持道具对准声源时显示波形和"气息 / 微抖动"指示条；特征值用 `Tools/VoiceGen/measure_voice.py`（Praat）离线算好存成 JSON。注意证人 1 的 HNR 天生偏高（阶段 14）。
+3. **拿到头显后**一次性补做：请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0）→ `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）→ M1 尺度与舒适度（含椅子是否挡门禁）、OVR Metrics ≥ 72 fps、M2/M3 复听、M4 手柄射线。
 
 ## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
 
