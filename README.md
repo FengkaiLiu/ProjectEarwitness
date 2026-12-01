@@ -4,6 +4,7 @@
 
 - 设计文档：`docs/design/`（Chunk 0–5、7；实施规格以 Chunk 7 为准）
 - 总流程与决策记录：[docs/WORKFLOW.md](docs/WORKFLOW.md)
+- 美术方向与概念图 prompt：[docs/ART_BRIEF.md](docs/ART_BRIEF.md)
 - 每一步的工具记录：`docs/TOOL_LOG.md`
 - 实测数据：`docs/MEASUREMENTS.md`
 

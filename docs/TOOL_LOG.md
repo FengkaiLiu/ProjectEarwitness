@@ -56,3 +56,4 @@
 | 26 | MCP `execute_menu_item` | 运行 Earwitness ▸ M1 ▸ Build Whitebox Scene | `Assets/Scenes/M1_SoundFactory.unity`、`Assets/Materials/M1/*`、`EditorBuildSettings`（M1 设为启动场景，M0 保留但不启用） | 0 错误；**8,112 三角面**（Quest 3 每帧建议 130–180 万，约 0.5%），59 个 MeshRenderer、54 个 collider、13 个材质 |
 | 27 | MCP `manage_camera screenshot` | 从玩家眼高（1.6 m）截正面和背面 | `Captures/m1_player_view_front.png`、`Captures/m1_player_view_back.png` | 磨砂玻璃后能看到人影，隔间 3 的模特与真人轮廓几乎相同（符合设计）；发现两个问题，见下一行 |
 | 28 | 手写 + MCP 重建 | 监听音箱朝向反了（160° → -40°，让喇叭正面朝玩家）；隔间背光板加宽到整个隔间宽度 | `M1SceneBuilder.cs` | 已修复并重新截图 |
+| 29 | 手写 | `docs/ART_BRIEF.md`：美术方向、不能变的玩法约束、元素分工、5 条概念图 prompt（C1–C5）、Chisel 风格描述、导回 Unity 的验收标准；WORKFLOW 新增决策 D16–D17 | `docs/ART_BRIEF.md`、`docs/WORKFLOW.md`、`README.md` | 草稿，等 Fengkai 改 |
