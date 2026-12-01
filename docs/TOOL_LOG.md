@@ -115,3 +115,6 @@ Fengkai 同意安装本地 CosyVoice 3（Chunk 7 语音生成方案的第一优�
 | 62 | 冒烟测试 | 运行时也缺 `pkg_resources`，环境里锁 setuptools<70 后通过。用仓库自带的示例录音生成两句台词：24 kHz；显存峰值 3.34 GB（torch）/ 约 4.2 GB（整机）；第二句 RTF 1.25；音频不是静音（RMS 约 0.09） | `Tools/VoiceGen/smoke_test.py` | **CosyVoice 3 能在 5080 上原生运行** |
 | 63 | 排查 | 日志显示"no frontend is avaliable"：wetext 文本规范化要从 modelscope 下载资源，现在要登录令牌（403）；HF 上没有官方镜像（有一个来源不明的同名仓库，不用）。ttsfrd 只有 Linux 安装包 | — | 不用文本规范化，台词里的数字写成汉字（D26） |
 | 64 | git（更正说明） | 上一次提交 `d20cd31` 只带上了 `Tools/VoiceGen`：写文档的脚本因路径里的反斜杠报错，没有改到 docs。本次补上，没有改写历史 | 本表、MEASUREMENTS、WORKFLOW、README | — |
+| 65 | ffmpeg + Whisper small（环境里已有的 openai-whisper） | Fengkai 提供两段 ElevenLabs 输出：Harry = Fengkai 本人声音的 IVC 克隆（42.4 s，带情绪标签），Anna Su = 证人 1 候选（43.9 s，PVC）。复制到仓库外 `EarwitnessTools/refs`（个人声音数据不进 git）。用 Whisper 打时间戳，对照 Fengkai 给的原文和情绪标签，切出唯一没有标签的一段 21.2–32.9 s（"衔远山……前人之述备矣"），24 kHz 单声道 | 仓库外 | 参考片段 11.7 s |
+| 66 | CosyVoice 3（`Tools/VoiceGen/gen_neutral_ref.py`） | 原录音是文言文朗诵腔，CosyVoice 会照搬参考录音的韵律，所以先用它生成一段平静的现代口语作为"无情感参考"（D28）：A = 普通零样本；B = 零样本 + 自由文本指令"请用平静、自然、语速适中的语气说"（不在官方训练过的指令列表里） | `Tools/VoiceGen/gen_neutral_ref.py`；音频在仓库外 | A 9.84 s，B 8.48 s；Whisper 转写两段都完整（A 有一处"慢"被识别成"卖"，待听） |
+| 67 | — | Anna Su 的文件名带 `pvc`，像是 ElevenLabs 声音库里别人的专业克隆声音。在 ElevenLabs 里用它生成是声音库允许的用法；拿它的输出到 CosyVoice 里再克隆，可能超出声音主人的授权（Chunk 7：只能用本人或已获授权的声音）。暂不处理，等 Fengkai 确认 | — | 待 Fengkai 确认 |
