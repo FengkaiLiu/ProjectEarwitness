@@ -283,7 +283,7 @@ namespace Earwitness.EditorTools
             var m = LoadOrCreate(name, "Universal Render Pipeline/Simple Lit");
             m.SetFloat("_Surface", 1f);                // Transparent
             m.SetFloat("_Blend", 0f);                  // Alpha
-            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_SrcBlend", (float)BlendMode.One);          // URP default "preserve specular" premultiplies in-shader → One (URP's validator rewrites SrcAlpha to this anyway)
             m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_ZWrite", 0f);
             m.SetFloat("_Smoothness", 0.2f);           // frosted, not mirror
