@@ -169,6 +169,9 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | D20 | 灰模怎么上风格 | 在 Unity 里按名称分组上纯色材质；用 Chisel 的 Splat；把渲染图投影烘焙到 mesh 上 | **Unity 按名称分组、纯色材质**：Chisel 的 mesh 只能导出灰模；Splat 在一体机上有 15 万个点、只能渲染一个的限制，碰撞也不稳（Chunk 1）；投影烘焙在没拍到的面上会穿帮。纯色材质最便宜，也最容易保证三个隔间一样。Chisel 渲染图只当配色参考 | Fengkai 提问、Claude 建议，Fengkai 同意 | 改 `ChiselProps` 里的规则和配色表 |
 | D21 | 光照用什么工具 | Bakery + Magic Light Probes（Fengkai 有授权）；Unity 自带的光照 | **只用 Unity 自带的光照**：Bakery 和 Magic Light Probes 在 Fengkai 的另一个账号上，短时间内用不了（2026-12-01）。现在是一盏不投影的实时平行光 + 平坦环境光 + 自发光灯箱；以后要烘焙就用 Unity 的 Progressive Lightmapper 和 Unity 的 Light Probe，在 Quest 上的具体设置到时候再核实 | Fengkai | 账号恢复后可以再评估 |
 | D22 | 实时光还是烘焙光 | 实时光源（每帧都要算，一体机上贵）；全烘焙（光照贴图 + 探针） | **全烘焙**：Chunk 3 观点 1"帧率优先"；场景是静止的室内，没有移动光源；烘焙能得到反弹光和软阴影，运行时几乎不花钱。可交互物体和以后的手、手柄从探针取光 | Claude | 改光源的 bake type 即可 |
+| D23 | M2 测试语音用什么 | 等 M3 的正式配音；Fengkai 录；Windows 自带的语音合成 | **Windows 自带语音合成（Microsoft Huihui）**：本机自带、离线、不涉及任何人的声音；M2 只需要能分辨方向和混响的人声。隔间 2 和 3 用同一音色，提前对上设计（证人 2 与伪造者音色一致）。M3 全部替换 | Claude | 换 `Assets/Audio/M2_Test/` 里的文件即可 |
+| D24 | 隔间 3 的"干声"怎么做 | 混响发送调到 -60 dB；关掉这个声源的房间声学 | **关掉房间声学**（`EnableAcoustics = false`，只剩直达声 + HRTF）：最接近"录音从音箱里直接放出来"。三个声源都接到同一个带 Reflection 效果的混音器，差别只在这一个开关上 | Claude，按 Chunk 7 M2 | 改一个勾选项 |
+| D25 | 没有头显时怎么测转头 | 等头显；XR Simulator；桌面鼠标转头 | **桌面鼠标转头**（`DesktopHeadLook`）：没有 XR 设备时才启用，戴上头显或开 XR Simulator 会自动关闭 | Claude | 删掉组件即可 |
 
 ## 意外情况与处理
 
@@ -187,6 +190,8 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | Chisel 导出的是无贴图灰模，不是风格化 mesh | 先作为道具布局用上，贴图等下一版 | ART_BRIEF 第 7 节的"贴图"一项要等风格化版本 |
 | 面光源强度一样，灯管比灯箱暗得多 | 灯管强度 10 → 45 | 面光源的亮度要乘以面积，小灯管要给很高的强度 |
 | 门、门禁、海报烘焙后全黑 | 给落在探针网格外的物体设探针锚点 | 贴墙物体的中心常在探针网格外；Unity 在网格外只给环境光，不会外推 |
+| M2 第一次进 Play 时所有声音都是干声 | 读插件的只读参数（全局反射 = 0），查 Meta 文档，补上带 MetaXRAudioReflection 的混音器 | "能播放"不等于"效果开着"；用插件参数核对，不要只看有没有声音 |
+| 编辑器窗口不在前台时 Play 模式不走帧 | 检查时临时打开 runInBackground | 用 MCP 在后台检查 Play 模式时要注意 |
 
 ## 人机分工（M0 实际情况）
 
@@ -236,5 +241,13 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
    `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）
 2. **M1 头显验收**（Chunk 7）：尺度是否自然，是否头晕。重点看控制台的高度和距离、窗台高度、三个隔间里的人影能不能看清；椅子是否妨碍伸手按门禁键盘（TOOL_LOG #39）；帧率 ≥ 72 fps。
 3. 两项验收都通过、得到确认后，开始 **M2 空间音频**：把声源挂到 `AudioAnchors/` 上，开启 HRTF，烘焙 Acoustic Ray Tracing。
+
+## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
+
+- [x] 每个隔间一个声源，开启 HRTF（隔间 3 的声源在监听音箱上）
+- [x] 为控制室和隔间烘焙 Acoustic Ray Tracing（地图 READY）
+- [x] 三个可播放的测试声源
+- [ ] Fengkai 戴耳机在 PC 上听：转头能否分清 1、2、3 的方向；隔间 3 是否"从左边来、没有回声"
+- [ ] 头显里复听（拿到头显后）；"隔间 3 干声的可辨识度"盲听，记进 MEASUREMENTS
 
 后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。

@@ -55,6 +55,7 @@ namespace Earwitness.EditorTools
             MarkStatic(env.gameObject);
             ChiselProps.Place();                                                                 // display-only props from Marble Chisel, if imported
             M1Lighting.Setup();                                                                  // baked lights + probes (Unity built-in only, WORKFLOW D21)
+            bool hasAudio = M2AudioSetup.Setup();                                                   // M2: HRTF sources + acoustic geometry/map (needs the test clips)
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             // M1 becomes the boot scene; keep M0 in the list but disabled.
@@ -65,7 +66,7 @@ namespace Earwitness.EditorTools
             };
             AssetDatabase.SaveAssets();
             Debug.Log("[Earwitness] M1 scene saved: " + ScenePath + "\n" + Stats());
-            M1Lighting.Bake();                                                                   // async in the editor; saves the scene when done
+            M1Lighting.Bake(hasAudio ? () => M2AudioSetup.BakeAcoustics() : (Action)null);           // async in the editor; lighting, then acoustics
         }
 
         public static void BuildBatch()

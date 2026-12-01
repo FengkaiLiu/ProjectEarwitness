@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!241 &24100000
+AudioMixerController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Earwitness_SpatializerMixer
+  m_OutputGroup: {fileID: 0}
+  m_MasterGroup: {fileID: 24300001}
+  m_Snapshots:
+  - {fileID: 24500003}
+  m_StartSnapshot: {fileID: 24500003}
+  m_SuspendThreshold: -80
+  m_EnableSuspend: 1
+  m_UpdateMode: 0
+  m_ExposedParameters: []
+  m_AudioMixerGroupViews:
+  - guids:
+    - 41e8b4ebbe9c44f1a8773a112cdc2976
+    name: View
+  m_CurrentViewIndex: 0
+  m_TargetSnapshot: {fileID: 24500003}
+--- !u!243 &24300001
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Master
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 41e8b4ebbe9c44f1a8773a112cdc2976
+  m_Children: []
+  m_Volume: 0bbddf90fdd241bcafb1487849a87c33
+  m_Pitch: 0816c292f50541ce90d8d431f44c7412
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400002}
+  - {fileID: 24400004}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400002
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: df82f5b40a9f4a31aa557bf0da0693fd
+  m_EffectName: Attenuation
+  m_MixLevel: 2a329bcf44ee4f85bc167432db936a11
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &24400004
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 9107c529c8d44adeb9e1d4260dab91fc
+  m_EffectName: Meta XR Audio Reflection
+  m_MixLevel: 54bd4f4ee26e459984252c5e9415e821
+  m_Parameters:
+  - m_ParameterName: Refl. Enable
+    m_GUID: 114ce82407bc494bbb29e9b5137acfb9
+  - m_ParameterName: Reverb Enable
+    m_GUID: 92584dd03e654edbbb9cab12e1d8c21c
+  - m_ParameterName: Reverb Level
+    m_GUID: 6484d205771f4b73a8d70efe9e2a981d
+  - m_ParameterName: Voice Limit
+    m_GUID: a7db6b52abe5428aac8cb53142982432
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!245 &24500003
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Snapshot
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: 03e266397ab14742b45ad434bb172b75
+  m_FloatValues:
+    0bbddf90fdd241bcafb1487849a87c33: 0
+    0816c292f50541ce90d8d431f44c7412: 1
+    114ce82407bc494bbb29e9b5137acfb9: 1
+    92584dd03e654edbbb9cab12e1d8c21c: 1
+    6484d205771f4b73a8d70efe9e2a981d: 0
+  m_TransitionOverrides: {}

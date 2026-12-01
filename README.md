@@ -16,6 +16,7 @@
 | XR | OpenXR 1.16.1 + Meta XR Core / Interaction / Audio SDK 209.0.0 |
 | 渲染 | URP（4x MSAA、关闭 HDR）；光照只用 Unity 自带的，不用 Bakery / Magic Light Probes |
 | 模型导入 | glTFast 6.14.1（导入 Chisel 的 GLB） |
+| 空间音频 | Meta XR Audio 209：HRTF + Acoustic Ray Tracing；混音器 `Assets/Audio/Earwitness_SpatializerMixer.mixer`（挂 Meta XR Audio Reflection） |
 | Agent | Claude Code + MCP for Unity v10.3.0（`.mcp.json`，stdio） |
 
 ## 常用操作
@@ -26,7 +27,10 @@
 - 菜单 **Earwitness ▸ M1 ▸ Place Chisel Props**：只重放 Chisel 道具（规则见 `ChiselProps.cs`）
 - 菜单 **Earwitness ▸ M1 ▸ Bake Lighting**：重建灯光和光照探针并烘焙（`M1Lighting.cs`；重建场景时会自动执行）
 - 菜单 **Earwitness ▸ M1 ▸ Export Whitebox For Chisel (OBJ)**：导出白模给 Chisel（`Exports/Chisel/`）
+- 菜单 **Earwitness ▸ M2 ▸ Set Up Spatial Audio** / **Bake Acoustics**：声源、声学材质、声学几何和地图（`M2AudioSetup.cs`；重建场景时会自动执行）
 - 菜单 **Earwitness ▸ Build Quest APK**：输出 `Builds/Earwitness_Quest.apk`
+
+**没有头显时测空间音频**：打开 `M1_SoundFactory`，戴耳机按 Play。三句测试语音自动轮流播放；按住鼠标右键拖动或按 Q / E 转头；1 / 2 / 3 单独播放，空格暂停或恢复自动播放。
 
 ## 里程碑
 

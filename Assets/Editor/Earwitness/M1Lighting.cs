@@ -103,8 +103,12 @@ namespace Earwitness.EditorTools
             Debug.Log("[Earwitness] M1 lighting set up (baked only):\n" + string.Join("\n", log));
         }
 
-        public static void Bake()
+        static System.Action _afterBake;
+
+        /// <summary>Bakes lighting (async in the editor), saves the scene, then runs <paramref name="onDone"/>.</summary>
+        public static void Bake(System.Action onDone = null)
         {
+            _afterBake = onDone;
             if (Application.isBatchMode)
             {
                 Lightmapping.Bake();
@@ -125,6 +129,9 @@ namespace Earwitness.EditorTools
             var maps = LightmapSettings.lightmaps;
             string sizes = string.Join(", ", maps.Where(m => m.lightmapColor != null).Select(m => $"{m.lightmapColor.width}×{m.lightmapColor.height}"));
             Debug.Log($"[Earwitness] M1 lighting baked: {maps.Length} lightmap(s) [{sizes}], light probes={LightmapSettings.lightProbes?.count ?? 0}. Scene saved.");
+            var next = _afterBake;
+            _afterBake = null;
+            next?.Invoke();
         }
 
         static LightingSettings Settings()

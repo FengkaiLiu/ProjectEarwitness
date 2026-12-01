@@ -82,3 +82,17 @@
 | 46 | 手写 `M1Lighting.cs` + 改 `M1SceneBuilder.cs` / `ChiselProps.cs` | Fengkai 反馈"光线不自然、全是单色、顶灯不发光"。去掉原来的平行光，改为**全烘焙**（Unity 自带的 Progressive GPU，D21、D22）：坏了一半的日光灯（亮着的那根灯管下方放矩形面光源）、三个隔间背墙灯箱各一个暖色面光源（三个完全一样）、开着的操作员显示器（蓝）、服务器告警屏（红）、机架状态灯（绿）；环境光调到很暗；129 个光照探针；静态物体参与 GI，有第二套 UV 的用光照贴图，没有的（Chisel 模型、玻璃）用探针；对讲按钮加琥珀色自发光。`M1SceneBuilder.Build` 结束时自动烘焙 | `Assets/Editor/Earwitness/M1Lighting.cs`、`M1SceneBuilder.cs`、`ChiselProps.cs`、`Assets/Settings/Earwitness_M1_Lighting.lighting`、`Assets/Materials/M1/*` | RTX 5080 烘焙约 10–30 秒；3 张 512² 光照贴图（约 5 MB 源文件，Quest 上按 Normal Quality 压缩）；实时光源 0 个 |
 | 47 | MCP 截图 + 调参 | 第一次烘焙控制室太暗：面光源的亮度要乘以面积，灯管只有约 0.14 m²，强度 10 → 45。Chisel 有 99 个网格没有任何 UV，烘焙器报 "Missing required channels" 并跳过：改为不参与烘焙、只读探针。显示器和告警屏的颜色调暗 | `M1Lighting.cs`、`ChiselProps.cs` | 控制室有了光斑和衰减，监听音箱在蓝灰墙前看得清 |
 | 48 | MCP `execute_code`（读探针数据） | 背面的门、门禁、海报渲染成全黑。读探针数据发现：烘焙结果正常，但这些贴墙物体的中心在探针网格外几厘米，Unity 在网格外只给环境光（实测 0.004，网格内 0.09）。先把网格铺到离墙、地、天花板 0.1 m 处（96 → 129 个），仍然不够；最后给 101 个落在网格外的物体设"探针锚点"，把取光位置拉回网格内 | `M1Lighting.cs` | 门、门禁、海报都正常受光。门这一侧偏暗是有意的：门上方那盏日光灯是坏的 |
+
+## M2 空间音频（2026-12-01，先在 PC 上做）
+
+Fengkai 同意在头显验收 M1 之前先在 PC 上做 M2（戴耳机测）。
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 49 | Read / Grep（设计文档 + SDK 源码） | 读 Chunk 7 的 M2 规格和 Chunk 5 的线索设计；读已安装的 Meta XR Audio SDK 209 源码确认 API：`MetaXRAudioSource`（公开：HRTF、房间声学开关、混响发送）；`MetaXRAcousticGeometry`、`MetaXRAcousticMap`、`MetaXRAcousticMaterialProperties` 是 internal；声学模型 Automatic / ShoeboxRoom / AcousticRayTracing；地图文件固定为 `StreamingAssets/Acoustics/<场景名>.xramap` | — | 见 WORKFLOW 阶段 12 |
+| 50 | PowerShell（Windows 自带语音合成 System.Speech） | 用系统自带的中文语音 Microsoft Huihui 生成三句占位台词（48 kHz 单声道）；隔间 2 和 3 用同一音色，隔间 1 音调压低一点 | `Assets/Audio/M2_Test/m2_test_booth{1,2,3}.wav` | 5.5–7 秒；**只用于 M2 测试**，M3 换成正式配音 |
+| 51 | 手写 | `M2AudioSetup.cs`（编辑器）：三个声源 + HRTF；隔间 1、2 在人影嘴部、开房间声学；"隔间 3"实际挂在控制室监听音箱上、关房间声学（干声）；声学材质（控制室地毯 + 吸音天花板 + 石膏板墙，隔间石膏板墙 + 水泥地，窗户玻璃，桌子厚木板）；声学几何只用白模 Environment（D16），人影用新标签 `AcousticIgnore` 排除；自动布点的声学地图。`M2AudioTest.cs`（运行时）：三个声源轮流播放，编辑器里按 1/2/3 单独播、空格切换自动。`DesktopHeadLook.cs`（运行时）：没有 XR 设备时把头抬到 1.6 m，用鼠标右键或 Q/E/方向键转头。`M1SceneBuilder.Build` 现在依次做：白模 → Chisel 道具 → 光照 → 音频 → 烘焙光照 → 烘焙声学 | `Assets/Editor/Earwitness/M2AudioSetup.cs`、`M1SceneBuilder.cs`、`M1Lighting.cs`、`Assets/Scripts/Earwitness/*`、`Assets/Audio/AcousticMaterials/*`、`ProjectSettings/TagManager.asset`、`Assets/Resources/MetaXRAcousticSettings.asset`（声学模型改为 AcousticRayTracing） | 编译通过。两个坑：编辑器里 `GetComponent` 找不到时返回"假 null"，`??` 判断不了，改成显式判断；局部变量 `audio` 重名 |
+| 52 | MCP 重建 + 烘焙 | 声学烘焙 0.3–0.4 秒：几何文件 37 KB，地图 8 KB，8 个采样点（控制室 1、每个隔间 1，另 4 个在天花板上方，用不到但无害）；地图状态 READY | `Assets/StreamingAssets/Acoustics/*` | 成功 |
+| 53 | MCP Play 模式 + 读插件参数 | 三个声源按 1 → 2 → 3 播放，AudioListener 在 CenterEyeAnchor（1.6 m）。但插件只读参数"全局反射"= 0。查 Meta 官方文档（room acoustics 页）：必须建一个混音器通道并加上 MetaXRAudioReflection 效果，声源输出接到这个通道，否则没有房间声学 | — | 发现问题：此时隔间 1、2 也是干声 |
+| 54 | 手写混音器 + MCP 重建 | 按 SDK 示例 SpatializerMixer 的结构写了精简版混音器：Master 通道上 Attenuation + Meta XR Audio Reflection，快照里反射开、混响开、混响电平 0 dB；三个声源输出都接到 Master | `Assets/Audio/Earwitness_SpatializerMixer.mixer`、`M2AudioSetup.cs` | 再进 Play：全局反射 = 1；隔间 1、2 房间声学开，监听音箱关；地图 READY，几何已加载，模型 AcousticRayTracing |
+| 55 | — | 编辑器窗口不在前台时 Play 模式不走帧（frameCount 停在 2）。检查时临时 `Application.runInBackground = true`，只在那次运行中生效，没有改项目设置 | — | Fengkai 自己测时窗口在前台，不受影响 |
