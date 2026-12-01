@@ -96,3 +96,4 @@ Fengkai 同意在头显验收 M1 之前先在 PC 上做 M2（戴耳机测）。
 | 53 | MCP Play 模式 + 读插件参数 | 三个声源按 1 → 2 → 3 播放，AudioListener 在 CenterEyeAnchor（1.6 m）。但插件只读参数"全局反射"= 0。查 Meta 官方文档（room acoustics 页）：必须建一个混音器通道并加上 MetaXRAudioReflection 效果，声源输出接到这个通道，否则没有房间声学 | — | 发现问题：此时隔间 1、2 也是干声 |
 | 54 | 手写混音器 + MCP 重建 | 按 SDK 示例 SpatializerMixer 的结构写了精简版混音器：Master 通道上 Attenuation + Meta XR Audio Reflection，快照里反射开、混响开、混响电平 0 dB；三个声源输出都接到 Master | `Assets/Audio/Earwitness_SpatializerMixer.mixer`、`M2AudioSetup.cs` | 再进 Play：全局反射 = 1；隔间 1、2 房间声学开，监听音箱关；地图 READY，几何已加载，模型 AcousticRayTracing |
 | 55 | — | 编辑器窗口不在前台时 Play 模式不走帧（frameCount 停在 2）。检查时临时 `Application.runInBackground = true`，只在那次运行中生效，没有改项目设置 | — | Fengkai 自己测时窗口在前台，不受影响 |
+| 56 | Fengkai 戴耳机实听（编辑器 Play 模式） | 自动轮播三句测试语音，用桌面转头 | `docs/MEASUREMENTS.md`、`docs/WORKFLOW.md` | **PC 端通过**："1 声音像在 1，2 像在 2，3 像在 speaker"。按钮还不能按：对讲交互是 M4 的内容。头显内复听和盲听留到拿到头显后 |
