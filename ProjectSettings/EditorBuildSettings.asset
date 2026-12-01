@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/M1_SoundFactory.unity
+    guid: 5f02ff17a20e12940b5f99e136a5c36c
+  - enabled: 0
     path: Assets/Scenes/M0_Bootstrap.unity
     guid: 4901030158e6f214e92d9cdd10f84829
   m_configObjects:
