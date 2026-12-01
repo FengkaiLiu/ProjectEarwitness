@@ -31,7 +31,7 @@ namespace Earwitness.EditorTools
             }
             Directory.CreateDirectory(OutDir);
             var env = GameObject.Find("Environment");
-            var all = scene.GetRootGameObjects().Where(g => g.name != "OVRCameraRig");
+            var all = scene.GetRootGameObjects().Where(g => g.name != "OVRCameraRig" && g.name != ChiselProps.RootName); // don't feed Chisel its own props
 
             var shell = Collect(new[] { env }, excludeShell: true);
             var layout = Collect(all, excludeShell: false);

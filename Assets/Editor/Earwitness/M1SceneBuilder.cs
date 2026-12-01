@@ -54,6 +54,7 @@ namespace Earwitness.EditorTools
             for (int i = 0; i < 3; i++) BuildBooth(booths, audio, i);
 
             MarkStatic(env.gameObject);
+            ChiselProps.Place();                                                                 // display-only props from Marble Chisel, if imported
             EditorSceneManager.SaveScene(scene, ScenePath);
 
             // M1 becomes the boot scene; keep M0 in the list but disabled.

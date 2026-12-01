@@ -16,6 +16,7 @@
 | Test Framework / VS IDE / Input System | 1.6.0 / 2.0.26 / 1.20.1 | 同上（编辑器内置清单） | 已核实 |
 | MCP for Unity（CoplayDev） | 包 v10.3.0（git tag），服务器 `mcpforunityserver==10.3.0` | GitHub tag 列表最新正式版 v10.3.0；PyPI 最新正式版 10.3.0；安装文档 coplaydev.github.io/unity-mcp | 已核实 |
 | uv | 0.11.14（本机已装） | `uv --version` | 已核实 |
+| glTFast（`com.unity.cloud.gltfast`，导入 GLB） | 6.14.1 | Unity 6000.3.29f1 编辑器内置清单中的验证版本（packages.unity.com 最新为 6.21.0，2026-11-11；按 D3 选验证版）；2026-12-01 加入 | 已核实 |
 
 已知风险：Meta 开发者论坛有一条"Meta XR SDK 203 在 Unity 6.3 LTS 下 OpenXR API 版本不匹配警告"的记录，状态为 Closed、未给出修复版本。我们用的是 209，若出现同样警告会在此记录。
 
@@ -61,3 +62,13 @@
 | 31 | git（更正说明） | 第 30 步的提交 `b3a1995` 用 `git add -A` 顺带提交了几个不是本步骤产生的文件：`Assets/Environment.prefab`（22:55 在编辑器里由 Environment 生成；当前打开的 M1 场景里 Environment 已变成这个 prefab 的实例，场景尚未保存）；`Assets/Resources/MetaXRAcousticSettings.asset` 和 `MetaXRAudioSettings.asset`（19:59 由 Meta XR Audio 自动创建）；`M1_FrostedGlass.mat` 的 `_SrcBlend` 5 → 1（URP 材质校验自动改写）。没有改写历史，在此说明 | — | Environment.prefab 是否有意为之，待 Fengkai 确认；以后提交只 add 本步骤的文件 |
 | 32 | MCP `execute_code` + git + MCP 重建 | Fengkai 确认 `Environment.prefab` 是之前尝试导出 GLB 时做的，不需要。先把场景里的 Environment 解包成普通物体（`AssetDatabase.DeleteAsset` 被 MCP 安全检查拦截，没有关闭检查），再用 `git rm` 删除 prefab，然后用 `M1SceneBuilder` 重建场景 | `Assets/Environment.prefab`（删除）、`Assets/Scenes/M1_SoundFactory.unity` | 用脚本对比重建前后：89 个物体名称和位置都与 M1 提交 `836ffe9` 相同，场景里没有指向该 prefab 的引用 |
 | 33 | 手写 | 磨砂玻璃材质的 `_SrcBlend` 在生成脚本（5 = SrcAlpha）和 URP 材质校验（1 = One）之间来回改。URP 默认开启"preserve specular"，此时应为 One，所以生成脚本改为直接写 One | `M1SceneBuilder.cs` | 重建后材质文件不再变化 |
+
+## Chisel 道具导回（2026-12-01）
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 34 | Python（只读解析，未加载第三方库） | 解析 Fengkai 给的 `Chisel_Untitled-scene_Model_20261201-060151.glb`（1.2 MB，THREE.GLTFExporter r186 导出）。内容：① 我们自己的白模外壳 `earwitness_m1_shell.obj`（36 个物体、432 面，原样带回）；② Chisel 新加的道具 6 组、约 220 个物体、41,856 面；③ 11 组相机书签（空节点）。**没有贴图、没有 splat**，道具全部用一个叫 Graybox 的无贴图材质。外壳坐标和白模完全一致（X 取反后），所以尺度误差为 0 | — | 面数、尺度符合 ART_BRIEF 第 7 节；但这是**未上风格的灰模**，贴图一项无从检查 |
+| 35 | Python | 把每个道具的包围盒换算到 Unity 坐标，和可交互物体、玩法约束逐一对照。发现：Chisel 的隔间编号是左右镜像的（它的 "Booth 1" 在我们的隔间 3）；监听音箱、门禁键盘各有一份重复；对讲面板旁多了一组"隔间选择按钮"，调音台和对讲面板穿插；门做成了半开（剧情里门是锁着的）；右墙多了一个带进度条的告警屏；中间窗下的吸音棉挡住隔间 2 窗户底部 7 cm（三个隔间会不一样）；话术流程表盖住门禁键盘一角 | — | 处理方式见 #37 |
+| 36 | 手写 manifest | 加入 glTFast 6.14.1；GLB 复制为 `Assets/Art/Chisel/earwitness_chisel_props_v1.glb` | `Packages/manifest.json`、`packages-lock.json`、`Assets/Art/Chisel/*` | 导入器为 `GLTFast.Editor.GltfImporter`：400 个节点、235 个 mesh、9 个材质。控制台有 "Identifier uniqueness violation" 警告（同名节点，如 7 个 Rack Server Unit），因为我们放进场景时完全解包、不引用子资产，所以不影响 |
+| 37 | 手写 `ChiselProps.cs` + MCP `execute_menu_item` | 菜单 Earwitness ▸ M1 ▸ Place Chisel Props；`M1SceneBuilder` 重建时也会自动调用。做法：跳过外壳和相机书签；按名单**隐藏**（不删除，层级里还在）9 个重复或冲突的物体；话术流程表向 +X 挪 15 cm；按实际位置把隔间道具重新编号（Booth 1 ↔ Booth 3）；全部换成一个 Simple Lit 灰色材质 `M1_ChiselProp`；不加 collider；关闭投影；标记静态。Chisel 的麦克风架替代白模的 MicStand / Mic（隐藏后者）。白模 OBJ 导出器排除 `Environment_ChiselProps`，以免把 Chisel 的道具再喂回给它 | `Assets/Editor/Earwitness/ChiselProps.cs`、`M1SceneBuilder.cs`、`WhiteboxObjExporter.cs`、`Assets/Materials/M1/M1_ChiselProp.mat`、`Assets/Scenes/M1_SoundFactory.unity` | 0 错误。场景 **39,836 三角面**（道具可见部分 34,268），267 个 MeshRenderer、48 个 collider（全是白模的）、14 个材质 |
+| 38 | MCP `manage_camera screenshot` | 从玩家眼高截正面和背面 | `Captures/m1_chisel_player_view_front.png`、`Captures/m1_chisel_player_view_back.png` | 监听音箱仍在左端、显眼；三个隔间的道具相同（只是平移）；门、门禁、进度屏不再被遮挡。头显里待查：操作员椅子在玩家右侧 0.24 m 处，房间尺度走动时可能"穿过"它 |
