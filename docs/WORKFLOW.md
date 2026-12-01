@@ -260,6 +260,6 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] 证人 2 与隔间 3 用同一个音色（同一参考、同一生成方式）
 - [x] 证人 1、2 加入气息；隔间 3 保持"太完美"（Praat 实测 jitter、shimmer 更低，HNR 更高）
 - [x] 生成参数记录（`Tools/VoiceGen/m3_generation_log.json`：参考文件哈希、指令、种子、Whisper 转写、Praat 指标）
-- [ ] Fengkai 听：证人 2 和隔间 3 像不像同一个人；真假差别能不能听出来；有没有读错字
+- [x] Fengkai 听：证人 2 和隔间 3 像同一个人，真假差别听得出来，没有发现读错（2026-12-01，"Sounds right"）
 
 后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。
