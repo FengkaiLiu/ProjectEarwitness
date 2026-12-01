@@ -154,7 +154,7 @@ Fengkai 用白模外壳在 Marble Chisel 里生成了场景，导出 GLB。先�
 | D7 | 没有头显时怎么预览 | 已弃用的 `com.meta.xr.simulator` 包；独立安装的 XR Simulator；不用模拟器，只开 Play | **独立 XR Simulator，由 Fengkai 自己下载安装**：安装程序需要接受 Meta 的许可协议，下载应由本人操作 | Fengkai | — |
 | D8 | Active Input Handling | 只用新 Input System（弹窗的建议）；Both | **Both**：Meta SDK 部分组件仍调用旧的 `UnityEngine.Input`，只开新系统可能报错 | Claude 建议，Fengkai 操作 | 改设置后重启 |
 | D9 | MCP 传输方式 | HTTP（包的默认值，需要在 Unity 里手动启动服务器）；stdio | **stdio**：由 Claude Code 自己启动服务器，Unity 只需开着 bridge；服务器版本在 `.mcp.json` 里固定为 10.3.0 | Claude 建议，Fengkai 切换 | 改 `.mcp.json` 和 Unity 窗口设置 |
-| D10 | Meta 剩下的建议项 | 全部 Fix All；只修 Required | **只修 Required**：手势追踪等 M4 交互设计时再决定；不为一个建议项升级 OpenXR | Claude | 随时可以再跑 Fix All |
+| D10 | Meta 剩下的建议项 | 全部 Fix All；只修 Required | **只修 Required**：手势追踪等 M4 交互设计时再决定；不为一个建议项升级 OpenXR。2026-12-01 更新：Fengkai 在编辑器里点了 Fix，手势追踪支持已打开（TOOL_LOG #40），手柄照常可用 | Claude；手势追踪一项由 Fengkai 改 | 随时可以再跑 Fix All |
 | D11 | 渲染设置 | URP 默认值；面向一体机调低 | **4x MSAA、关闭 HDR、不用深度和不透明纹理、阴影距离 15 m**：Chunk 3 观点 1"帧率优先于画质" | Claude | 改 URP 资产即可 |
 | D12 | 现在做白模还是先出概念图 / Marble | 先用 LLM 或文生图出概念图、用 Marble 生成场景；先做白模 | **先做白模**：Chunk 7 工作规则 7"先能玩，再好看"；而且白模本身就是 Marble Chisel 的结构输入（Chunk 2 环节 2：人定布局、Chisel 上风格），所以它是概念和风格那一步的前置，不是跳过 | Claude 按 Chunk 7 规则，Fengkai 已提问 | 白模可随时作为 Chisel 输入 |
 | D13 | 怎么做出"磨砂玻璃后的人影" | 隔间里放实时灯光；背墙用自发光板 | **自发光背光板 + 一盏无阴影的平行光**：没有实时灯光的开销，人影靠背光形成剪影（Chunk 3 观点 1：帧率优先） | Claude | 改材质即可 |
