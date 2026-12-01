@@ -31,7 +31,7 @@
 - 菜单 **Earwitness ▸ M2 ▸ Set Up Spatial Audio** / **Bake Acoustics**：声源、声学材质、声学几何和地图（`M2AudioSetup.cs`；重建场景时会自动执行）
 - 菜单 **Earwitness ▸ Build Quest APK**：输出 `Builds/Earwitness_Quest.apk`
 
-**没有头显时玩**：打开 `M1_SoundFactory`，戴耳机按 Play。按住鼠标右键拖动（或 Q / E）转头，鼠标左键按控制台上的按钮：先按 1 / 2 / 3 选隔间，再按 WHO / HOW / CODE 提问，ACCUSE 指认；指对后到身后的门禁输入密码。**声纹鉴定仪**在控制台左侧：按住 V 把它举到眼前，转头对准隔间或左边的音箱，看波形和 BREATH / MICRO-JITTER（头显里用右手柄握把拿起）。如果本机开着 Meta XR Simulator，场景会自动进入头显模式，按模拟器的方式操作，V 键仍然可用。（M2/M3 的轮播测试 `M2_AudioTest` 还在场景里，默认停用。）
+**没有头显时玩**：打开 `M1_SoundFactory`，戴耳机按 Play。按住鼠标右键拖动（或 Q / E）转头，鼠标左键按控制台上的按钮：先按 1 / 2 / 3 选隔间，再按 WHO / HOW / CODE 提问，ACCUSE 指认（提示显示在对讲面板后边缘，删除进度在右边服务器旁的红色屏上）；指对后到身后的门禁输入密码。**声纹鉴定仪**在控制台左侧：按住 V 把它举到眼前，转头对准隔间或左边的音箱，看波形和 BREATH / MICRO-JITTER（头显里用右手柄握把拿起）。如果本机开着 Meta XR Simulator，场景会自动进入头显模式，按模拟器的方式操作，V 键仍然可用。（M2/M3 的轮播测试 `M2_AudioTest` 还在场景里，默认停用。）
 - 菜单 **Earwitness ▸ M5 ▸ Set Up Voice Analyser**：鉴定仪道具和数据（`M5AnalyzerSetup.cs`；重建场景时会自动执行）；数据由 `Tools/VoiceGen/gen_voice_features.py` 生成
 - 菜单 **Earwitness ▸ M4 ▸ Set Up Game Flow**：对讲按钮、门禁、门轴、进度屏文字和 GameFlow（`M4FlowSetup.cs`；重建场景时会自动执行）
 

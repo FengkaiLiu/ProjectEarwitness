@@ -105,14 +105,17 @@ namespace Earwitness.EditorTools
             }
             var display = Text(keys, "Keypad_Display", "LOCKED", new Vector3(pad.position.x, pad.position.y + 0.09f, face + 0.002f), Quaternion.Euler(0, 180, 0), 0.02f, new Color(0.45f, 1f, 0.6f));
 
-            // ---- wipe screen: percentage + status line (red is allowed here: it is the evidence wipe)
+            // ---- wipe screen (the server's red monitor on the right wall, D35): percentage next to the title.
+            //      Red is allowed here: it is the evidence wipe / server alarm (ART_BRIEF §3).
             var screen = GameObject.Find("Environment/ControlRoom/WipeProgressScreen");
             var pivot = screen.transform.Find("Bar_FillPivot");
             foreach (var t in pivot.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);   // static batching would freeze the bar
             var frame = screen.transform.Find("Frame");
-            float sz = frame.position.z - frame.lossyScale.z / 2f - 0.005f;
-            var percent = Text(ui, "Wipe_Percent", "5%", new Vector3(0.6f, 2.6f, sz), Quaternion.identity, 0.07f, new Color(0.95f, 0.25f, 0.2f), TextAnchor.MiddleRight);
-            var status = Text(ui, "Wipe_Status", "", new Vector3(0f, 2.33f, sz), Quaternion.identity, 0.045f, new Color(0.92f, 0.92f, 0.92f));
+            var percent = Text(screen.transform, "Wipe_Percent", "5%", screen.transform.TransformPoint(new Vector3(0.29f, 0.11f, -0.013f)), screen.transform.rotation, 0.06f, new Color(0.95f, 0.25f, 0.2f), TextAnchor.MiddleRight);
+            GameObjectUtility.SetStaticEditorFlags(percent.gameObject, 0);
+            // ---- status line: on the intercom panel's back edge, where the player is looking while pressing buttons
+            //      (the wipe screen is behind the player's right shoulder now).
+            var status = Text(labels, "Intercom_Status", "", panel.TransformPoint(new Vector3(0f, 0.5f, 0.38f)) + panel.up * 0.001f, panel.rotation * Quaternion.Euler(90, 0, 0), 0.02f, new Color(0.92f, 0.92f, 0.92f));   // 40 chars ≈ 0.48 m on a 0.9 m panel
 
             // ---- game flow
             var flowGo = new GameObject("M4_GameFlow");

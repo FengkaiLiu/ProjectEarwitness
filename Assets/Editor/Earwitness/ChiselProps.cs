@@ -31,7 +31,7 @@ namespace Earwitness.EditorTools
             { "Ajar Door Leaf", "the door is locked in the story; Interactables/Door is the door" },
             { "Wall Access Keypad Housing", "duplicates Interactables/DoorKeypad" },
             { "Wall Access Keypad Screen", "duplicates Interactables/DoorKeypad" },
-            { "Warning Monitor Progress Bar Frame", "a second progress bar; WipeProgressScreen must be the only one" },
+            { "Warning Monitor Progress Bar Frame", "replaced by the real WipeProgressScreen mounted on this monitor (D35)" },
             { "Under Center Window Crooked Foam", "covers the bottom of booth 2's window only; the three booths must look alike" },
             { "Under Center Window Crooked Foam Tape Strip", "belongs to the foam above" },
         };

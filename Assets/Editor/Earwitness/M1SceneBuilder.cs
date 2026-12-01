@@ -159,23 +159,55 @@ namespace Earwitness.EditorTools
             Anchor(audio, "MonitorSpeaker_Source", spk.transform.position + new Vector3(0, 0.03f, 0)); // where booth 3's voice really plays (M2)
         }
 
+        // The evidence-wipe screen IS the server's red warning monitor on the right wall, next to the rack (Fengkai 2026-12-01,
+        // WORKFLOW D35): the server is what is deleting the evidence. Pose matches Chisel's "Warning Monitor Display Panel"
+        // (centre x 2.42 / y 1.46 / z -0.52, 0.70 × 0.40 m, facing the room); our screen sits 1 cm in front of it.
+        static readonly Vector3 WipeScreenPos = new Vector3(RoomHalfW - 0.1f, 1.46f, -0.52f);
+        static readonly Quaternion WipeScreenRot = Quaternion.Euler(0, 90, 0);                   // local -Z (the face) → world -X, into the room
+        const float WipeW = 0.66f, WipeH = 0.38f, WipeBarW = 0.58f;
+
         static void BuildProgressScreen(Transform parent)
         {
-            // "证据删除进度" screen on the band above the middle window, facing the player.
             var root = Child(parent, "WipeProgressScreen");
-            float z = GlassZ - Wall / 2 - 0.02f;
-            Box(root, "Frame", new Vector3(0, 2.5f, z), new Vector3(1.4f, 0.45f, 0.03f), _screen);
-            Box(root, "Bar_Back", new Vector3(0, 2.44f, z - 0.02f), new Vector3(1.2f, 0.08f, 0.01f), _metal);
-            // Fill pivots from the left edge so M4 can drive progress by scaling X (0..1 of 1.2 m).
+            root.SetPositionAndRotation(WipeScreenPos, WipeScreenRot);
+            LocalBox(root, "Frame", Vector3.zero, new Vector3(WipeW, WipeH, 0.02f), _screen);
+            LocalBox(root, "Bar_Back", new Vector3(0, 0f, -0.012f), new Vector3(WipeBarW, 0.07f, 0.005f), _metal);
+            // Fill pivots from the left edge so M4 can drive progress by scaling X (0..1 of the bar).
             var pivot = new GameObject("Bar_FillPivot").transform;
             pivot.SetParent(root, false);
-            pivot.position = new Vector3(-0.6f, 2.44f, z - 0.03f);
-            var fill = Box(pivot, "Bar_Fill", Vector3.zero, Vector3.one, _screenFill);
-            fill.transform.localPosition = new Vector3(0.6f, 0, 0);
-            fill.transform.localScale = new Vector3(1.2f, 0.08f, 0.01f);
+            pivot.localPosition = new Vector3(-WipeBarW / 2, 0f, -0.016f);
+            var fill = LocalBox(pivot, "Bar_Fill", new Vector3(WipeBarW / 2, 0, 0), new Vector3(WipeBarW, 0.07f, 0.005f), _screenFill);
             pivot.localScale = new Vector3(0.05f, 1, 1);                                          // 5 % at start
             UnityEngine.Object.DestroyImmediate(fill.GetComponent<Collider>());
-            Label(root, "Label_Title", "EVIDENCE WIPE", new Vector3(0, 2.6f, z - 0.02f), 0.09f);
+            LocalLabel(root, "Label_Title", "EVIDENCE WIPE", new Vector3(-WipeBarW / 2, 0.11f, -0.013f), 0.055f, TextAnchor.MiddleLeft, new Color(0.95f, 0.95f, 0.95f));
+            LocalLabel(root, "Label_Server", "SERVER: DELETING RECORDINGS", new Vector3(0, -0.11f, -0.013f), 0.03f, TextAnchor.MiddleCenter, new Color(0.75f, 0.75f, 0.78f));
+        }
+
+        static GameObject LocalBox(Transform parent, string name, Vector3 localPos, Vector3 size, Material m)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = m;
+            return go;
+        }
+
+        static void LocalLabel(Transform parent, string name, string text, Vector3 localPos, float charHeight, TextAnchor anchor, Color c)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;                                               // local identity: TextMesh faces the screen side (-Z)
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.anchor = anchor;
+            tm.fontSize = 64;
+            tm.characterSize = charHeight / 6.4f;
+            tm.color = c;
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.font = font;
+            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
         }
 
         static void BuildDoor(Transform parent, Transform interact)

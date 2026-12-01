@@ -1,9 +1,9 @@
 newmtl M1_Floor
-Kd 0.220 0.230 0.250
+Kd 0.200 0.200 0.210
 d 1.000
 
 newmtl M1_Wall
-Kd 0.620 0.630 0.650
+Kd 0.380 0.470 0.560
 d 1.000
 
 newmtl M1_FrostedGlass
@@ -11,7 +11,7 @@ Kd 0.900 0.930 0.950
 d 0.620
 
 newmtl M1_Desk
-Kd 0.180 0.200 0.240
+Kd 0.200 0.180 0.160
 d 1.000
 
 newmtl M1_Screen
@@ -24,6 +24,10 @@ d 1.000
 
 newmtl M1_ScreenFill
 Kd 0.900 0.150 0.120
+d 1.000
+
+newmtl M1_BoothWall
+Kd 0.720 0.680 0.600
 d 1.000
 
 newmtl M1_BoothLightPanel

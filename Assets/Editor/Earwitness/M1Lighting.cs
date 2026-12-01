@@ -89,7 +89,7 @@ namespace Earwitness.EditorTools
             if (alarm != null)
             {
                 var ab = Bounds(alarm);
-                Area(root, "ServerAlarm_Glow", new Vector3(ab.min.x - 0.01f, ab.center.y, ab.center.z), Quaternion.Euler(0, -90, 0),
+                Area(root, "ServerAlarm_Glow", new Vector3(ab.min.x - 0.04f, ab.center.y, ab.center.z), Quaternion.Euler(0, -90, 0),   // in front of the wipe screen mounted on this monitor (D35)
                      new Vector2(ab.size.z * 0.9f, ab.size.y * 0.8f), AlarmRed, 1.2f, 2f, log);
             }
             var rack = FindInProps("Rack Units Guide");

@@ -1,9 +1,9 @@
 newmtl M1_Floor
-Kd 0.220 0.230 0.250
+Kd 0.200 0.200 0.210
 d 1.000
 
 newmtl M1_Wall
-Kd 0.620 0.630 0.650
+Kd 0.380 0.470 0.560
 d 1.000
 
 newmtl M1_FrostedGlass
@@ -11,7 +11,7 @@ Kd 0.900 0.930 0.950
 d 0.620
 
 newmtl M1_Desk
-Kd 0.180 0.200 0.240
+Kd 0.200 0.180 0.160
 d 1.000
 
 newmtl M1_Screen
@@ -24,6 +24,10 @@ d 1.000
 
 newmtl M1_ScreenFill
 Kd 0.900 0.150 0.120
+d 1.000
+
+newmtl M1_BoothWall
+Kd 0.720 0.680 0.600
 d 1.000
 
 newmtl M1_BoothLightPanel
@@ -42,7 +46,55 @@ newmtl M1_Accent_Button
 Kd 0.950 0.550 0.150
 d 1.000
 
+newmtl M4_Button_Question
+Kd 0.620 0.640 0.680
+d 1.000
+
+newmtl M4_Button_Accuse
+Kd 0.920 0.920 0.900
+d 1.000
+
+newmtl M1_SpeakerBlack
+Kd 0.060 0.060 0.065
+d 1.000
+
 newmtl M1_Door
 Kd 0.350 0.300 0.280
+d 1.000
+
+newmtl M4_Button_Key
+Kd 0.200 0.210 0.230
+d 1.000
+
+newmtl M5_Body
+Kd 0.120 0.130 0.150
+d 1.000
+
+newmtl M5_Screen
+Kd 0.020 0.030 0.035
+d 1.000
+
+newmtl M5_Trim
+Kd 0.450 0.470 0.500
+d 1.000
+
+newmtl M5_Wave
+Kd 0.350 1.000 0.550
+d 1.000
+
+newmtl M5_Playhead
+Kd 0.950 0.950 0.950
+d 1.000
+
+newmtl M5_Track
+Kd 0.120 0.140 0.160
+d 1.000
+
+newmtl M5_Breath
+Kd 0.400 0.850 1.000
+d 1.000
+
+newmtl M5_Jitter
+Kd 1.000 0.720 0.250
 d 1.000
 
