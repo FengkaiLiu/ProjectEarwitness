@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。
+- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。所有头显内验收都等 Fengkai 拿到 Quest 3（**在 Fengkai 明确说有头显之前，一律按没有头显处理**）。笔试 deck 已按 Fengkai 要求写完（阶段 18，[链接](https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy)）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -227,6 +227,21 @@ MICRO-JITTER 是 Praat 实测的 jitter，三个角色之间没有重叠。BREAT
 
 Fengkai 试用了鉴定仪（读数清楚；XR Simulator 里抓不起来，留到头显再测），并指出进度屏应该在服务器旁的红色告警屏上（D35）。搬过去之后它在玩家右后方，所以状态提示改到对讲面板上，警报声改为从服务器方向发出，正好提醒玩家回头看进度。Fengkai 确认新布局（"Looks good"，TOOL_LOG #92）。
 
+### 阶段 18：笔试 deck（TOOL_LOG #93）
+
+Fengkai 要求：回答笔试的五个问题，按题 5 → 1 → 2 → 3 各成一节，题 4 是格式（输出 PPT）；每页内容丰富但不乱，一眼能抓到重点，也能慢慢读细节；其他所有信息放进附录，但要有条理。新建了一个 Slides Artifact（旧版保留不动），53 页：
+
+| 节 | 页数 | 内容 |
+| --- | --- | --- |
+| 开场 | 3 | 封面、五个问题怎么回答、一页总结 |
+| 01 选题（题 5） | 11 | EARWITNESS 玩法、故事、教学关、线索，demo 截图与实测（M2 听得到、M3 测得出、M5 看得见），roadmap、风险、为什么由我来做 |
+| 02 全链路（题 1） | 7 | 8 个环节的 AI 介入方式与推荐工具，每个环节加 demo 实际做法；demo 实证表；场景流水线（白模 → Chisel → 烘焙） |
+| 03 前沿技术（题 2） | 6 | 技术地图、3DGS / NeRF / Mesh、文生 3D、世界模型时间线、大模型 Agent、语音生成链 |
+| 04 独立思考（题 3） | 10 | 总论点、4 个观点、谁发现了什么问题、架构图、demo 的实际闭环图、优先级、声音切入点、结尾 |
+| 附录 | 16 | 方法与打分、网页端决策记录 #1–#36（3 页）、demo 决策 D1–D35（3 页）、里程碑、版本、实测、踩坑、语音细节、光照与声学、来源 |
+
+每页结构：小标题 → 结论式标题 → 一句加粗要点 → 卡片、表格或图 → 演讲者备注。数字全部取自本仓库的 TOOL_LOG、MEASUREMENTS、WORKFLOW 和 Chunk 0–7；NeRF 在 Quest 上没有核实到官方数据，只做定性判断。渲染检查用本地 headless Chrome：先用脚本测每页内容是否超出边界（53 页只有满版封面“超出”，按设计），再看缩略图，修了两处问题。PPTX 里中文字体可能被替换，提交建议导出 PDF（网页端决策记录 #34）。
+
 ## 决策记录
 
 | # | 决策 | 考虑过的选项 | 选择与理由 | 谁定 | 可逆性 |
@@ -342,6 +357,7 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 2. ~~M5 声纹鉴定仪~~：已做完（阶段 16），Fengkai 试用读数清楚；进度屏已按 Fengkai 意见搬到服务器告警屏（阶段 17）。
 3. Fengkai 确认后进入 **M6 性能与试玩**：OVR Metrics 帧率、三角面数、至少 3 位真人试玩（需要头显）。
 4. **拿到头显后**一次性补做：请 Claude 重新打包 APK（现有的 `Builds/Earwitness_Quest.apk` 还是 M0）→ `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）→ M1 尺度与舒适度（含椅子是否挡门禁）、OVR Metrics ≥ 72 fps、M2/M3 复听、M4 手柄射线。
+5. 笔试 deck 已发布（https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy，目前只有 Fengkai 能打开，分享在页面的 Share 菜单里）；拿到头显、测完帧率和试玩后，可以把 M6 结果补进 demo 页和附录的实测页。
 
 ## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
 
