@@ -46,3 +46,13 @@
 | 21 | Claude Code 重启 + MCP for Unity（stdio，端口 6400） | 读取 `mcpforunity://instances`、`project/info`；`manage_scene get_hierarchy` 读出 M0 场景 6 个根物体（OVRCameraRig 含 OVRManager、Floor、两个尺度参考物、前方标线、灯光）；`read_console` 读出控制台 | — | **M0 验收项"Claude Code 能读场景和控制台"通过**。注意：Unity 编辑器必须开着，bridge 才会监听 |
 | 22 | MCP `execute_code` | 同时检查 Android 与 Standalone 的 Meta Project Setup：Standalone 有 1 个 Required（手动选 Direct3D11）。改为 Standalone 只用 D3D11；Android 默认纹理压缩 ETC → ASTC。两项都写回 `ProjectSetup.cs` 以便复现 | `ProjectSettings/ProjectSettings.asset`、`ProjectSetup.cs` | Required 清零。剩余均为 Recommended / Optional：手势追踪未开（M4 再定）、动态分辨率、Android Manifest 与设置不一致（Optional）、ASTC 提示仍在（疑为缓存）；Standalone 的 Meta XR Operator 要求 OpenXR ≥ 1.17（我们用 6.3 验证版 1.16.1，暂不升级） |
 | 23 | 会话重启期间（来源未确认，可能是 Fengkai 手动） | manifest 中移除了 `com.unity.purchasing`（IAP 4，已弃用，本项目不需要） | `Packages/manifest.json`、`packages-lock.json` | 保留该改动 |
+
+## M1 白模场景（2026-11-30）
+
+| # | 工具 | 做了什么 | 改动文件 | 结果 |
+| --- | --- | --- | --- | --- |
+| 24 | 手写 | `M1SceneBuilder.cs`：按 Chunk 7「场景布局」生成教学关白模；全部用真实尺寸（米），玩家站在原点、面向 +Z | `Assets/Editor/Earwitness/M1SceneBuilder.cs` | 完成 |
+| 25 | MCP `refresh_unity` | 第一次只刷新了 scripts，新建的 .cs 没有被导入，菜单找不到；改成 `mode=force, scope=all` 后才导入成功 | — | 教训：新建文件要用 force + all 刷新 |
+| 26 | MCP `execute_menu_item` | 运行 Earwitness ▸ M1 ▸ Build Whitebox Scene | `Assets/Scenes/M1_SoundFactory.unity`、`Assets/Materials/M1/*`、`EditorBuildSettings`（M1 设为启动场景，M0 保留但不启用） | 0 错误；**8,112 三角面**（Quest 3 每帧建议 130–180 万，约 0.5%），59 个 MeshRenderer、54 个 collider、13 个材质 |
+| 27 | MCP `manage_camera screenshot` | 从玩家眼高（1.6 m）截正面和背面 | `Captures/m1_player_view_front.png`、`Captures/m1_player_view_back.png` | 磨砂玻璃后能看到人影，隔间 3 的模特与真人轮廓几乎相同（符合设计）；发现两个问题，见下一行 |
+| 28 | 手写 + MCP 重建 | 监听音箱朝向反了（160° → -40°，让喇叭正面朝玩家）；隔间背光板加宽到整个隔间宽度 | `M1SceneBuilder.cs` | 已修复并重新截图 |
