@@ -1,0 +1,37 @@
+{
+  "_about": "EARWITNESS M3 line table. Text = Chunk 7 台词表 draft, unchanged except digits written as hanzi (WORKFLOW D26). Paralinguistic tags ([breath], [quick_breath], [sigh]) are CosyVoice 3 tokenizer tokens and only appear in the honest witnesses' lines; 'ai' lines have none and are post-processed to be 'too perfect'. Instructions are free text (not in CosyVoice's trained instruct_list).",
+  "speakers": {
+    "w1": { "role": "证人 1：大学生", "reference": "anna_neutral_B.wav", "humanize": true },
+    "w2": { "role": "证人 2：配音演员", "reference": "harry_neutral_B.wav", "humanize": true },
+    "ai": { "role": "隔间 3：AI 代理（与证人 2 同一参考、同一生成方式）", "reference": "harry_neutral_B.wav", "humanize": false },
+    "narr": { "role": "结尾旁白（占位，用 Fengkai 的参考）", "reference": "harry_neutral_B.wav", "humanize": false, "post": "none" }
+  },
+  "instructs": {
+    "panic": "请用惊慌、着急的语气说一句话。",
+    "tense": "请用紧张、但尽量克制的语气说一句话。",
+    "urgent": "请用激动、急切的语气说一句话。",
+    "stunned": "请用震惊、难以置信的语气轻声说一句话。",
+    "persuade": "请用急切、很有说服力的语气说一句话。",
+    "narrate": "请用低沉、平静的语气慢慢地说一句话。"
+  },
+  "lines": [
+    { "id": "w1_open", "speaker": "w1", "instruct": "panic",   "text": "[quick_breath]有人吗？[breath]我是来录兼职配音的，他们把门锁上了！" },
+    { "id": "w1_who",  "speaker": "w1", "instruct": "tense",   "text": "[breath]我是大学生，看到招聘广告来录兼职配音。" },
+    { "id": "w1_how",  "speaker": "w1", "instruct": "tense",   "text": "他们让我对着麦克风念了两个小时的句子，[breath]什么内容都有。" },
+    { "id": "w1_code", "speaker": "w1", "instruct": "tense",   "text": "[sigh]我不知道密码，[breath]但我听到配音演员问过他们。" },
+    { "id": "w1_end",  "speaker": "w1", "instruct": "stunned", "text": "[breath]那个声音……真的不是人？" },
+
+    { "id": "w2_open", "speaker": "w2", "instruct": "panic",   "text": "[quick_breath]外面是警察吗？[breath]我是配音演员，录完他们就不让我走了。" },
+    { "id": "w2_who",  "speaker": "w2", "instruct": "tense",   "text": "我叫张三，[breath]做配音好几年了，这次以为是正常的商单。" },
+    { "id": "w2_how",  "speaker": "w2", "instruct": "tense",   "text": "[breath]他们要我录各种情绪的台词，说是给游戏用的。" },
+    { "id": "w2_code", "speaker": "w2", "instruct": "urgent",  "text": "密码我知道，[breath]但隔壁那个东西一直在模仿我，你先让它闭嘴。" },
+    { "id": "w2_end",  "speaker": "w2", "instruct": "urgent",  "text": "[quick_breath]它停了……密码是三五九零，快开门！" },
+
+    { "id": "ai_open", "speaker": "ai", "instruct": "persuade", "text": "外面是警察吗？我才是配音演员，隔壁那个是假的！" },
+    { "id": "ai_who",  "speaker": "ai", "instruct": "persuade", "text": "我是配音演员，做配音好几年了。别听隔壁的，他是机器。" },
+    { "id": "ai_how",  "speaker": "ai", "instruct": "persuade", "text": "我是来录游戏台词的……别问了，证据马上就要被删了！" },
+    { "id": "ai_code", "speaker": "ai", "instruct": "persuade", "text": "我记不清了……别浪费时间，先指认隔壁那个假的！" },
+
+    { "id": "narr_end", "speaker": "narr", "instruct": "narrate", "text": "从今以后，你听到的熟悉声音，也可能不是那个人本人。" }
+  ]
+}

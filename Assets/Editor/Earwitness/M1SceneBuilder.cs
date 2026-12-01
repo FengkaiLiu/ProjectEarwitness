@@ -247,7 +247,7 @@ namespace Earwitness.EditorTools
             _accent = Mat("M1_Accent_Button", new Color(0.95f, 0.55f, 0.15f));
             _accent.EnableKeyword("_EMISSION");                                                   // amber talk buttons stay readable in the dark room
             _accent.SetColor("_EmissionColor", new Color(0.45f, 0.25f, 0.05f));
-            _accent.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            _accent.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;  // URP keeps _EMISSION only if a flag is emissive; not static, so no bake impact
             _doorMat = Mat("M1_Door", new Color(0.35f, 0.3f, 0.28f));
             _figure = Mat("M1_Figure", new Color(0.3f, 0.28f, 0.27f));
             _mannequin = Mat("M1_Mannequin", new Color(0.33f, 0.3f, 0.28f));                     // near-identical on purpose

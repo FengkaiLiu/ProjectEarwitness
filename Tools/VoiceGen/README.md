@@ -51,6 +51,22 @@ uv pip install --python "$T\.venv\Scripts\python.exe" -r "$R\requirements_win.tx
 | 加载 | 114.6 s（包含 wetext 下载失败前的重试） |
 | 输出 | 24 kHz 单声道 |
 
+## M3 用到的脚本
+
+| 脚本 | 作用 |
+| --- | --- |
+| `gen_neutral_ref.py harry anna` | 从 ElevenLabs 克隆里切出的无情绪片段，生成平静的现代口语参考（A 零样本 / B 加平静指令；Fengkai 选 B） |
+| `script_m3.json` | 台词表（Chunk 7 原文 + 气息标记 + 情绪指令） |
+| `gen_m3_lines.py [ids…]` / `--repost` | 生成全部台词（固定种子、Whisper 核对、后处理、生成记录）；`--repost` 只重做后处理和测量 |
+| `measure_voice.py <wav 或目录>` | Praat 的 jitter / shimmer / HNR / F0（需要 `praat-parselmouth==0.4.7`） |
+
+```powershell
+uv pip install --python "$T\.venv\Scripts\python.exe" "praat-parselmouth==0.4.7" -c "$R\constraints_win.txt"
+& "$T\.venv\Scripts\python.exe" "$R\gen_m3_lines.py"
+```
+
+参考录音和原始生成结果都在仓库外（`$T\refs`、`$T\m3_raw`）；只有最终台词进 `Assets/Audio/M3_Voices/`。
+
 ## 调用方式（官方 example.py）
 
 ```python

@@ -1,0 +1,656 @@
+{
+  "lines": {
+    "w1_open": {
+      "speaker": "w1",
+      "role": "证人 1：大学生",
+      "reference": "anna_neutral_B.wav",
+      "reference_sha256_12": "cb1b5878d128",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用惊慌、着急的语气说一句话。<|endofprompt|>",
+      "text": "[quick_breath]有人吗？[breath]我是来录兼职配音的，他们把门锁上了！",
+      "chosen_seed": 68113,
+      "attempts": [
+        {
+          "seed": 68113,
+          "similarity": 0.947,
+          "whisper": "有人吗?我是来录监职配音的,他们把门锁上了。",
+          "seconds": 4.6,
+          "gen_seconds": 20.3
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.51,
+      "jitter_proxy_pct_raw": 3.353,
+      "jitter_proxy_pct_final": 3.553,
+      "file": "Assets/Audio/M3_Voices/w1_open.wav",
+      "praat_raw": {
+        "jitter_local_pct": 1.773,
+        "shimmer_local_pct": 8.045,
+        "hnr_db": 12.639,
+        "f0_mean_hz": 263.125,
+        "f0_sd_hz": 69.624
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.787,
+        "shimmer_local_pct": 7.968,
+        "hnr_db": 12.618,
+        "f0_mean_hz": 263.858,
+        "f0_sd_hz": 68.981
+      }
+    },
+    "w1_who": {
+      "speaker": "w1",
+      "role": "证人 1：大学生",
+      "reference": "anna_neutral_B.wav",
+      "reference_sha256_12": "cb1b5878d128",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用紧张、但尽量克制的语气说一句话。<|endofprompt|>",
+      "text": "[breath]我是大学生，看到招聘广告来录兼职配音。",
+      "chosen_seed": 35307,
+      "attempts": [
+        {
+          "seed": 35307,
+          "similarity": 0.882,
+          "whisper": "我是大学生,看到招聘广告来录坚持配音。",
+          "seconds": 4.12,
+          "gen_seconds": 5.2
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.12,
+      "jitter_proxy_pct_raw": 3.34,
+      "jitter_proxy_pct_final": 3.34,
+      "file": "Assets/Audio/M3_Voices/w1_who.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.169,
+        "shimmer_local_pct": 8.118,
+        "hnr_db": 12.808,
+        "f0_mean_hz": 219.224,
+        "f0_sd_hz": 42.374
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.169,
+        "shimmer_local_pct": 8.117,
+        "hnr_db": 12.808,
+        "f0_mean_hz": 219.224,
+        "f0_sd_hz": 42.374
+      }
+    },
+    "w1_how": {
+      "speaker": "w1",
+      "role": "证人 1：大学生",
+      "reference": "anna_neutral_B.wav",
+      "reference_sha256_12": "cb1b5878d128",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用紧张、但尽量克制的语气说一句话。<|endofprompt|>",
+      "text": "他们让我对着麦克风念了两个小时的句子，[breath]什么内容都有。",
+      "chosen_seed": 42295,
+      "attempts": [
+        {
+          "seed": 42295,
+          "similarity": 1.0,
+          "whisper": "他们让我对着麦克风念了两个小时的句子,什么内容都有。",
+          "seconds": 5.08,
+          "gen_seconds": 7.3
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.8,
+      "jitter_proxy_pct_raw": 3.804,
+      "jitter_proxy_pct_final": 3.804,
+      "file": "Assets/Audio/M3_Voices/w1_how.wav",
+      "praat_raw": {
+        "jitter_local_pct": 1.824,
+        "shimmer_local_pct": 7.446,
+        "hnr_db": 11.692,
+        "f0_mean_hz": 228.132,
+        "f0_sd_hz": 51.883
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.969,
+        "shimmer_local_pct": 7.72,
+        "hnr_db": 11.735,
+        "f0_mean_hz": 228.308,
+        "f0_sd_hz": 51.672
+      }
+    },
+    "w1_code": {
+      "speaker": "w1",
+      "role": "证人 1：大学生",
+      "reference": "anna_neutral_B.wav",
+      "reference_sha256_12": "cb1b5878d128",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用紧张、但尽量克制的语气说一句话。<|endofprompt|>",
+      "text": "[sigh]我不知道密码，[breath]但我听到配音演员问过他们。",
+      "chosen_seed": 76621,
+      "attempts": [
+        {
+          "seed": 76621,
+          "similarity": 1.0,
+          "whisper": "我不知道密码,但我听到配音演员问过他们。",
+          "seconds": 4.48,
+          "gen_seconds": 6.0
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.48,
+      "jitter_proxy_pct_raw": 2.857,
+      "jitter_proxy_pct_final": 2.857,
+      "file": "Assets/Audio/M3_Voices/w1_code.wav",
+      "praat_raw": {
+        "jitter_local_pct": 1.788,
+        "shimmer_local_pct": 6.608,
+        "hnr_db": 15.473,
+        "f0_mean_hz": 226.252,
+        "f0_sd_hz": 50.848
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.788,
+        "shimmer_local_pct": 6.607,
+        "hnr_db": 15.473,
+        "f0_mean_hz": 226.252,
+        "f0_sd_hz": 50.848
+      }
+    },
+    "w1_end": {
+      "speaker": "w1",
+      "role": "证人 1：大学生",
+      "reference": "anna_neutral_B.wav",
+      "reference_sha256_12": "cb1b5878d128",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用震惊、难以置信的语气轻声说一句话。<|endofprompt|>",
+      "text": "[breath]那个声音……真的不是人？",
+      "chosen_seed": 80251,
+      "attempts": [
+        {
+          "seed": 80251,
+          "similarity": 0.889,
+          "whisper": "那个声音 真点不是人。",
+          "seconds": 3.24,
+          "gen_seconds": 7.6
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 3.24,
+      "jitter_proxy_pct_raw": 3.624,
+      "jitter_proxy_pct_final": 3.624,
+      "file": "Assets/Audio/M3_Voices/w1_end.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.191,
+        "shimmer_local_pct": 5.472,
+        "hnr_db": 13.698,
+        "f0_mean_hz": 215.3,
+        "f0_sd_hz": 43.986
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.191,
+        "shimmer_local_pct": 5.472,
+        "hnr_db": 13.698,
+        "f0_mean_hz": 215.3,
+        "f0_sd_hz": 43.986
+      }
+    },
+    "w2_open": {
+      "speaker": "w2",
+      "role": "证人 2：配音演员",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用惊慌、着急的语气说一句话。<|endofprompt|>",
+      "text": "[quick_breath]外面是警察吗？[breath]我是配音演员，录完他们就不让我走了。",
+      "chosen_seed": 2431,
+      "attempts": [
+        {
+          "seed": 2431,
+          "similarity": 1.0,
+          "whisper": "外面是警察吗?我是配音演员,录完他们就不让我走了。",
+          "seconds": 5.0,
+          "gen_seconds": 6.4
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.92,
+      "jitter_proxy_pct_raw": 2.758,
+      "jitter_proxy_pct_final": 2.758,
+      "file": "Assets/Audio/M3_Voices/w2_open.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.521,
+        "shimmer_local_pct": 11.617,
+        "hnr_db": 10.521,
+        "f0_mean_hz": 166.608,
+        "f0_sd_hz": 60.298
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.376,
+        "shimmer_local_pct": 11.281,
+        "hnr_db": 10.544,
+        "f0_mean_hz": 164.172,
+        "f0_sd_hz": 51.957
+      }
+    },
+    "w2_who": {
+      "speaker": "w2",
+      "role": "证人 2：配音演员",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用紧张、但尽量克制的语气说一句话。<|endofprompt|>",
+      "text": "我叫张三，[breath]做配音好几年了，这次以为是正常的商单。",
+      "chosen_seed": 22811,
+      "attempts": [
+        {
+          "seed": 22811,
+          "similarity": 0.952,
+          "whisper": "我叫张三,做配音好几年哦,这次以为是正常的商单。",
+          "seconds": 4.4,
+          "gen_seconds": 6.1
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.24,
+      "jitter_proxy_pct_raw": 3.655,
+      "jitter_proxy_pct_final": 3.508,
+      "file": "Assets/Audio/M3_Voices/w2_who.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.678,
+        "shimmer_local_pct": 12.137,
+        "hnr_db": 9.04,
+        "f0_mean_hz": 136.97,
+        "f0_sd_hz": 33.722
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.714,
+        "shimmer_local_pct": 12.16,
+        "hnr_db": 9.111,
+        "f0_mean_hz": 137.039,
+        "f0_sd_hz": 33.697
+      }
+    },
+    "w2_how": {
+      "speaker": "w2",
+      "role": "证人 2：配音演员",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用紧张、但尽量克制的语气说一句话。<|endofprompt|>",
+      "text": "[breath]他们要我录各种情绪的台词，说是给游戏用的。",
+      "chosen_seed": 35847,
+      "attempts": [
+        {
+          "seed": 35847,
+          "similarity": 1.0,
+          "whisper": "他们要我录各种情绪的台词,说是给游戏用的。",
+          "seconds": 4.32,
+          "gen_seconds": 5.4
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.32,
+      "jitter_proxy_pct_raw": 3.082,
+      "jitter_proxy_pct_final": 3.082,
+      "file": "Assets/Audio/M3_Voices/w2_how.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.289,
+        "shimmer_local_pct": 11.215,
+        "hnr_db": 9.413,
+        "f0_mean_hz": 128.006,
+        "f0_sd_hz": 36.363
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.289,
+        "shimmer_local_pct": 11.215,
+        "hnr_db": 9.413,
+        "f0_mean_hz": 128.006,
+        "f0_sd_hz": 36.363
+      }
+    },
+    "w2_code": {
+      "speaker": "w2",
+      "role": "证人 2：配音演员",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用激动、急切的语气说一句话。<|endofprompt|>",
+      "text": "密码我知道，[breath]但隔壁那个东西一直在模仿我，你先让它闭嘴。",
+      "chosen_seed": 17699,
+      "attempts": [
+        {
+          "seed": 17699,
+          "similarity": 0.958,
+          "whisper": "密码我知道,但隔壁那个东西一直在模仿我。你先让他闭嘴。",
+          "seconds": 4.64,
+          "gen_seconds": 5.9
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.43,
+      "jitter_proxy_pct_raw": 3.408,
+      "jitter_proxy_pct_final": 3.541,
+      "file": "Assets/Audio/M3_Voices/w2_code.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.758,
+        "shimmer_local_pct": 10.133,
+        "hnr_db": 10.001,
+        "f0_mean_hz": 182.927,
+        "f0_sd_hz": 52.576
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.712,
+        "shimmer_local_pct": 10.041,
+        "hnr_db": 10.011,
+        "f0_mean_hz": 182.737,
+        "f0_sd_hz": 52.425
+      }
+    },
+    "w2_end": {
+      "speaker": "w2",
+      "role": "证人 2：配音演员",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用激动、急切的语气说一句话。<|endofprompt|>",
+      "text": "[quick_breath]它停了……密码是三五九零，快开门！",
+      "chosen_seed": 61083,
+      "attempts": [
+        {
+          "seed": 59083,
+          "similarity": 0.923,
+          "whisper": "他停了,密码是3590,快开门。",
+          "seconds": 5.24,
+          "gen_seconds": 6.6
+        },
+        {
+          "seed": 60083,
+          "similarity": 0.923,
+          "whisper": "他停了,密码是3590,快开门!",
+          "seconds": 5.0,
+          "gen_seconds": 6.4
+        },
+        {
+          "seed": 61083,
+          "similarity": 0.923,
+          "whisper": "他停了。密码是3590,快开门。",
+          "seconds": 5.52,
+          "gen_seconds": 6.7
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 5.52,
+      "jitter_proxy_pct_raw": 2.96,
+      "jitter_proxy_pct_final": 2.96,
+      "file": "Assets/Audio/M3_Voices/w2_end.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.302,
+        "shimmer_local_pct": 9.27,
+        "hnr_db": 9.856,
+        "f0_mean_hz": 163.523,
+        "f0_sd_hz": 45.171
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.302,
+        "shimmer_local_pct": 9.27,
+        "hnr_db": 9.856,
+        "f0_mean_hz": 163.523,
+        "f0_sd_hz": 45.171
+      }
+    },
+    "ai_open": {
+      "speaker": "ai",
+      "role": "隔间 3：AI 代理（与证人 2 同一参考、同一生成方式）",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用急切、很有说服力的语气说一句话。<|endofprompt|>",
+      "text": "外面是警察吗？我才是配音演员，隔壁那个是假的！",
+      "chosen_seed": 66943,
+      "attempts": [
+        {
+          "seed": 66943,
+          "similarity": 0.95,
+          "whisper": "外面是警长吗?我才是配音演员。隔壁那个是假的。",
+          "seconds": 4.28,
+          "gen_seconds": 5.7
+        }
+      ],
+      "post": [
+        "trim",
+        "WORLD resynthesis: F0 smoothing 21 frames, envelope smoothing 5 frames, aperiodicity x0.5",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.29,
+      "jitter_proxy_pct_raw": 2.985,
+      "jitter_proxy_pct_final": 1.68,
+      "file": "Assets/Audio/M3_Voices/ai_open.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.375,
+        "shimmer_local_pct": 10.309,
+        "hnr_db": 10.706,
+        "f0_mean_hz": 173.097,
+        "f0_sd_hz": 42.906
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.366,
+        "shimmer_local_pct": 8.711,
+        "hnr_db": 14.139,
+        "f0_mean_hz": 172.006,
+        "f0_sd_hz": 42.259
+      }
+    },
+    "ai_who": {
+      "speaker": "ai",
+      "role": "隔间 3：AI 代理（与证人 2 同一参考、同一生成方式）",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用急切、很有说服力的语气说一句话。<|endofprompt|>",
+      "text": "我是配音演员，做配音好几年了。别听隔壁的，他是机器。",
+      "chosen_seed": 23943,
+      "attempts": [
+        {
+          "seed": 23943,
+          "similarity": 0.933,
+          "whisper": "我是配音演员,做配音好几年了。别亲隔壁的,他是机器啊。",
+          "seconds": 5.32,
+          "gen_seconds": 7.0
+        }
+      ],
+      "post": [
+        "trim",
+        "WORLD resynthesis: F0 smoothing 21 frames, envelope smoothing 5 frames, aperiodicity x0.5",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 5.33,
+      "jitter_proxy_pct_raw": 3.531,
+      "jitter_proxy_pct_final": 2.048,
+      "file": "Assets/Audio/M3_Voices/ai_who.wav",
+      "praat_raw": {
+        "jitter_local_pct": 3.074,
+        "shimmer_local_pct": 10.538,
+        "hnr_db": 9.127,
+        "f0_mean_hz": 158.15,
+        "f0_sd_hz": 47.944
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.579,
+        "shimmer_local_pct": 9.565,
+        "hnr_db": 12.442,
+        "f0_mean_hz": 155.444,
+        "f0_sd_hz": 36.853
+      }
+    },
+    "ai_how": {
+      "speaker": "ai",
+      "role": "隔间 3：AI 代理（与证人 2 同一参考、同一生成方式）",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用急切、很有说服力的语气说一句话。<|endofprompt|>",
+      "text": "我是来录游戏台词的……别问了，证据马上就要被删了！",
+      "chosen_seed": 99483,
+      "attempts": [
+        {
+          "seed": 99483,
+          "similarity": 0.952,
+          "whisper": "我是来录游戏台词的,别问了,证据马上就要被伸了。",
+          "seconds": 4.28,
+          "gen_seconds": 6.0
+        }
+      ],
+      "post": [
+        "trim",
+        "WORLD resynthesis: F0 smoothing 21 frames, envelope smoothing 5 frames, aperiodicity x0.5",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 4.29,
+      "jitter_proxy_pct_raw": 3.387,
+      "jitter_proxy_pct_final": 2.2,
+      "file": "Assets/Audio/M3_Voices/ai_how.wav",
+      "praat_raw": {
+        "jitter_local_pct": 3.066,
+        "shimmer_local_pct": 14.678,
+        "hnr_db": 7.308,
+        "f0_mean_hz": 172.991,
+        "f0_sd_hz": 42.839
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.549,
+        "shimmer_local_pct": 9.024,
+        "hnr_db": 11.13,
+        "f0_mean_hz": 168.901,
+        "f0_sd_hz": 40.992
+      }
+    },
+    "ai_code": {
+      "speaker": "ai",
+      "role": "隔间 3：AI 代理（与证人 2 同一参考、同一生成方式）",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用急切、很有说服力的语气说一句话。<|endofprompt|>",
+      "text": "我记不清了……别浪费时间，先指认隔壁那个假的！",
+      "chosen_seed": 65251,
+      "attempts": [
+        {
+          "seed": 65251,
+          "similarity": 0.947,
+          "whisper": "我记不清了,别浪费时间,先指人隔壁那个假的。",
+          "seconds": 5.36,
+          "gen_seconds": 7.3
+        }
+      ],
+      "post": [
+        "trim",
+        "WORLD resynthesis: F0 smoothing 21 frames, envelope smoothing 5 frames, aperiodicity x0.5",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 5.37,
+      "jitter_proxy_pct_raw": 2.923,
+      "jitter_proxy_pct_final": 2.205,
+      "file": "Assets/Audio/M3_Voices/ai_code.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.397,
+        "shimmer_local_pct": 10.073,
+        "hnr_db": 9.431,
+        "f0_mean_hz": 158.901,
+        "f0_sd_hz": 26.069
+      },
+      "praat_final": {
+        "jitter_local_pct": 1.317,
+        "shimmer_local_pct": 8.998,
+        "hnr_db": 12.463,
+        "f0_mean_hz": 154.055,
+        "f0_sd_hz": 25.801
+      }
+    },
+    "narr_end": {
+      "speaker": "narr",
+      "role": "结尾旁白（占位，用 Fengkai 的参考）",
+      "reference": "harry_neutral_B.wav",
+      "reference_sha256_12": "346b950e5501",
+      "mode": "inference_instruct2",
+      "instruct": "You are a helpful assistant. 请用低沉、平静的语气慢慢地说一句话。<|endofprompt|>",
+      "text": "从今以后，你听到的熟悉声音，也可能不是那个人本人。",
+      "chosen_seed": 4643,
+      "attempts": [
+        {
+          "seed": 4643,
+          "similarity": 1.0,
+          "whisper": "从今以后,你听到的熟悉声音,也可能不是那个人本人。",
+          "seconds": 6.28,
+          "gen_seconds": 8.2
+        }
+      ],
+      "post": [
+        "trim",
+        "loudness -20 dBFS RMS, peak <= -1 dBFS"
+      ],
+      "duration_s": 6.28,
+      "jitter_proxy_pct_raw": 2.383,
+      "jitter_proxy_pct_final": 2.383,
+      "file": "Assets/Audio/M3_Voices/narr_end.wav",
+      "praat_raw": {
+        "jitter_local_pct": 2.506,
+        "shimmer_local_pct": 11.165,
+        "hnr_db": 11.197,
+        "f0_mean_hz": 120.069,
+        "f0_sd_hz": 29.488
+      },
+      "praat_final": {
+        "jitter_local_pct": 2.506,
+        "shimmer_local_pct": 11.165,
+        "hnr_db": 11.197,
+        "f0_mean_hz": 120.069,
+        "f0_sd_hz": 29.488
+      }
+    }
+  },
+  "environment": {
+    "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+    "cosyvoice_commit": "074ca6d",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "sample_rate": 24000,
+    "asr_check": "openai-whisper small",
+    "generated": "2026-12-01 12:13"
+  },
+  "settings": {
+    "max_attempts": 3,
+    "accept_similarity": 0.85,
+    "target_rms_dbfs": -20,
+    "peak_limit_dbfs": -1,
+    "ai_f0_smoothing_frames_5ms": 21,
+    "ai_sp_smoothing_frames_5ms": 5,
+    "ai_aperiodicity_scale": 0.5
+  }
+}

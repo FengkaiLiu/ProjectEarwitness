@@ -24,6 +24,7 @@ namespace Earwitness.EditorTools
     public static class M2AudioSetup
     {
         const string ClipDir = "Assets/Audio/M2_Test";
+        const string M3Dir = "Assets/Audio/M3_Voices";
         const string MatDir = "Assets/Audio/AcousticMaterials";
         // Mixer with the "Meta XR Audio Reflection" effect (Refl. Enable = 1, Reverb Enable = 1, Reverb Level = 0 dB).
         // Meta docs: "To enable Acoustics, you must create a mixer channel and add the MetaXRAudioReflection plug-in effect".
@@ -86,6 +87,13 @@ namespace Earwitness.EditorTools
             if (old != null) Object.DestroyImmediate(old);
             var test = new GameObject("M2_AudioTest").AddComponent<M2AudioTest>();
             test.voices = sources;
+            // M3 lines (if generated): one per script beat, so the listening test uses the real voices in the real space.
+            AudioClip[] M3(string spk) => new[] { "open", "who", "how", "code", "end" }
+                .Select(b => AssetDatabase.LoadAssetAtPath<AudioClip>($"{M3Dir}/{spk}_{b}.wav")).Where(c => c != null).ToArray();
+            test.booth1Lines = M3("w1");
+            test.booth2Lines = M3("w2");
+            test.booth3Lines = M3("ai");   // AI has no closing line: silent on the last beat
+            log.Add($"M3 lines in test: booth1 {test.booth1Lines.Length}, booth2 {test.booth2Lines.Length}, booth3 {test.booth3Lines.Length}");
 
             var rig = GameObject.Find("OVRCameraRig");
             if (rig != null && rig.GetComponent<DesktopHeadLook>() == null) rig.AddComponent<DesktopHeadLook>();
