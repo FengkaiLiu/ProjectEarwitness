@@ -20,6 +20,39 @@
 | 空间音频 | Meta XR Audio 209：HRTF + Acoustic Ray Tracing；混音器 `Assets/Audio/Earwitness_SpatializerMixer.mixer`（挂 Meta XR Audio Reflection） |
 | Agent | Claude Code + MCP for Unity v10.3.0（`.mcp.json`，stdio） |
 
+## 用到的工具（按流程）
+
+谁操作：**C** = Claude Code（含 MCP for Unity），**F** = Fengkai。每一步的细节见 [docs/TOOL_LOG.md](docs/TOOL_LOG.md)，版本号见上表和 [Tools/VoiceGen/README.md](Tools/VoiceGen/README.md)。
+
+| 阶段 | 工具 | 用来做什么 | 谁 |
+| --- | --- | --- | --- |
+| ① 设计与调研 | Claude（网页端） | 写 Chunk 0–7 设计文档和 36 条决策记录（选题、全链路、架构、demo 规格） | F |
+| | WebSearch / WebFetch | 核实工具版本、SDK 用法和来源 | C |
+| | Gemini Hydrogen 4 | 5 张概念图，定视觉方向 | F |
+| ② 引擎与 Agent | Unity Hub CLI | 安装 Unity 6000.3.29f1 和 Android 模块 | C |
+| | Unity 6.3 LTS + URP | 引擎与渲染 | C |
+| | Claude Code + MCP for Unity | 驱动编辑器：建场景、截图、跑 Play 模式、执行菜单命令 | C |
+| | C# 编辑器脚本 + batch 模式 | 场景、灯光、声学、交互全部一键重建（`Assets/Editor/Earwitness/`） | C |
+| | git | 每次改动一次提交，写明工具和原因 | C |
+| ③ 场景 | Unity 白模 → OBJ | 搭控制室与三个隔间，导出给 Chisel | C |
+| | World Labs Marble Chisel | 摆布局、上风格，导出道具 GLB | F |
+| | glTFast | 导入 Chisel 的 GLB，按名字分材质 | C |
+| | Unity GPU 光照烘焙 + 光照探针 | 全烘焙光照，0 个实时光源 | C |
+| ④ 语音 | Windows System.Speech | M2 测试用的占位台词（正式版已替换） | C |
+| | ElevenLabs | 参考录音（Fengkai 本人声音的克隆、已授权的声音） | F |
+| | CosyVoice 3（Fun-CosyVoice3-0.5B-2512，本地 RTX 5080） | 零样本克隆生成全部台词 | C |
+| | uv + PyTorch 2.7.1（CUDA 12.8）+ huggingface_hub | Python 环境、下载模型权重 | C |
+| | Whisper small + ffmpeg | 校对台词内容、切参考片段 | C |
+| | pyworld（WORLD 声码器） | 把 AI 的声音抹平成“太完美” | C |
+| | Praat（praat-parselmouth） | 测 jitter 等声学特征，生成鉴定仪数据 | C |
+| ⑤ 声音与交互 | Meta XR Audio SDK | HRTF + 声学光线追踪、声学材质与烘焙 | C |
+| | OpenXR + Meta XR Core / Interaction SDK | 头显、手柄射线（OVRInput）、握把 | C |
+| | Meta XR Simulator | 没有头显时在 PC 上模拟 | F |
+| ⑥ 打包、测试、汇报 | Unity Android 打包（IL2CPP） | 输出 `Builds/Earwitness_Quest.apk` | C |
+| | adb + logcat（VrApi） | 安装到 Quest 3、逐秒记录帧率 | C |
+| | Quest 3 | 头显内验收、录制演示视频 | F |
+| | Claude Slides + headless Chrome | 笔试 deck，以及每页的渲染与溢出检查 | C |
+
 ## 常用操作
 
 - 菜单 **Earwitness ▸ M0 ▸ Configure Project For Quest**：写入 Player / URP / OpenXR 设置
@@ -37,4 +70,4 @@
 
 ## 里程碑
 
-M0 环境 → M1 白模场景 → M2 空间音频 → M3 语音资产 → M4 交互与流程 → M5 声纹鉴定仪 → M6 性能与试玩 →（可选）M7 语音提问。每个里程碑结束后停下，由 Fengkai 在头显里验收（拿到头显之前只做 PC 端检查）。
+M0 环境 → M1 白模场景 → M2 空间音频 → M3 语音资产 → M4 交互与流程 → M5 声纹鉴定仪 → M6 性能与试玩 →（可选）M7 语音提问。每个里程碑结束后停下，由 Fengkai 验收。M0–M5 已在 Quest 3 里验收通过，帧率平均 72 / 72（[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)）；M6 还差至少 3 人试玩。
