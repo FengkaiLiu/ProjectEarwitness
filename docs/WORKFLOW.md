@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。2026-12-01 Fengkai 拿到了 Quest 3，在头显里玩完 M5：尺度、复听、手柄射线、握把全部通过，帧率平均 72.3 / 72（TOOL_LOG #97）；门开后密码数字盖在门上的问题已修（#98）。M6 还差至少 3 人试玩。笔试 deck 已按 Fengkai 要求写完（阶段 18，[链接](https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy)）。
+- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。2026-12-01 Fengkai 拿到了 Quest 3，在头显里玩完 M5：尺度、复听、手柄射线、握把全部通过，帧率平均 72.3 / 72（TOOL_LOG #97）；门开后密码数字盖在门上的问题已修，Fengkai 复测“门正常了”（#98–#100）。M6 还差至少 3 人试玩。笔试 deck 已按 Fengkai 要求写完（阶段 18，[链接](https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy)）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -246,7 +246,7 @@ Fengkai 要求：回答笔试的五个问题，按题 5 → 1 → 2 → 3 各成
 
 Fengkai 拿到 Quest 3 后：重新打包到 M5 的 APK（64 MB），USB 调试授权（第一次授权没生效，重启 adb 后重新允许），安装后应用 0 异常。Fengkai 在头显里依次测了尺度与舒适度、M2/M3 复听、M4 手柄射线、M5 握把拿鉴定仪，全部通过。帧率用 adb logcat 的 VrApi 每秒统计代替 OVR Metrics 截图：198 秒平均 72.3 / 72，应用每帧约 3 ms，GPU 约 31%，余量很大，所以 Input Handling 的警告（D36）不用处理。
 
-唯一问题：门打开后，密码数字盖在门上。原因是内置 GUI/Text 材质不做深度测试，换成自写的 Text3D shader（D37）。重建场景后，31 个 3D 文字全部换材质，玩家视角渲染确认门开时数字被挡住、门关时正常显示。
+唯一问题：门打开后，密码数字盖在门上。原因是内置 GUI/Text 材质不做深度测试，换成自写的 Text3D shader（D37）。重建场景后，31 个 3D 文字全部换材质，玩家视角渲染确认门开时数字被挡住、门关时正常显示。重新装进头显后 Fengkai 复测：“门正常了”（TOOL_LOG #100）。
 
 ## 决策记录
 
@@ -365,7 +365,7 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 1. ~~Fengkai 在 PC 上亲手玩 M4~~：已完成（"对于 demo 来说 works"）。
 2. ~~M5 声纹鉴定仪~~：已做完（阶段 16），Fengkai 试用读数清楚；进度屏已按 Fengkai 意见搬到服务器告警屏（阶段 17）。
 3. Fengkai 确认后进入 **M6 性能与试玩**：OVR Metrics 帧率、三角面数、至少 3 位真人试玩（需要头显）。
-4. ~~头显验收~~：已完成（TOOL_LOG #94–#98）。Fengkai 在 Quest 3 里全部通过，帧率平均 72.3 / 72；门上的数字已修，修好的 APK 重新装进头显后请 Fengkai 再看一眼门。下一步是 M6：至少 3 人试玩、指认成功率、隔间 3 干声盲听。
+4. ~~头显验收~~：已完成（TOOL_LOG #94–#98）。Fengkai 在 Quest 3 里全部通过，帧率平均 72.3 / 72；门上的数字已修，Fengkai 在头显里复测通过（TOOL_LOG #100）。下一步是 M6：至少 3 人试玩、指认成功率、隔间 3 干声盲听。
 5. 笔试 deck 已发布（https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy，目前只有 Fengkai 能打开，分享在页面的 Share 菜单里）；拿到头显、测完帧率和试玩后，可以把 M6 结果补进 demo 页和附录的实测页。
 
 ## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
