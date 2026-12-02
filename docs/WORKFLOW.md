@@ -2,7 +2,7 @@
 
 **本文按时间顺序记录 demo 开发的每个阶段做了什么、为什么这样决定、谁做的决定，并链接到细节所在的文档。** 逐条命令和结果见 [TOOL_LOG.md](TOOL_LOG.md)，下文的"TOOL_LOG #n"指那里的第 n 步。实测数据见 [MEASUREMENTS.md](MEASUREMENTS.md)。
 
-- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。2026-12-01 Fengkai 拿到了 Quest 3，APK 已重新打包到 M5（TOOL_LOG #94），头显内验收开始。笔试 deck 已按 Fengkai 要求写完（阶段 18，[链接](https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy)）。
+- 当前进度（2026-12-01）：**M0–M5 的 PC 端部分都已完成并由 Fengkai 验收**（M5 读数清楚；删除进度屏已按 Fengkai 意见搬到服务器告警屏）。下一个是 M6 性能与试玩，基本都要头显。M1 白模加入了 Chisel 道具、纯色材质和烘焙光照；M2 空间音频和 M3 语音已由 Fengkai 戴耳机验收通过；M4 交互与流程 Fengkai 用鼠标亲手玩过（"对于 demo 来说 works"）。2026-12-01 Fengkai 拿到了 Quest 3，在头显里玩完 M5：尺度、复听、手柄射线、握把全部通过，帧率平均 72.3 / 72（TOOL_LOG #97）；门开后密码数字盖在门上的问题已修（#98）。M6 还差至少 3 人试玩。笔试 deck 已按 Fengkai 要求写完（阶段 18，[链接](https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy)）。
 - 记录人：Claude Code（开发 agent）。Fengkai 负责决策和头显验收。
 
 ## 文档地图
@@ -242,6 +242,12 @@ Fengkai 要求：回答笔试的五个问题，按题 5 → 1 → 2 → 3 各成
 
 每页结构：小标题 → 结论式标题 → 一句加粗要点 → 卡片、表格或图 → 演讲者备注。数字全部取自本仓库的 TOOL_LOG、MEASUREMENTS、WORKFLOW 和 Chunk 0–7；NeRF 在 Quest 上没有核实到官方数据，只做定性判断。渲染检查用本地 headless Chrome：先用脚本测每页内容是否超出边界（53 页只有满版封面“超出”，按设计），再看缩略图，修了两处问题。PPTX 里中文字体可能被替换，提交建议导出 PDF（网页端决策记录 #34）。
 
+### 阶段 19：头显验收（TOOL_LOG #94–#98）
+
+Fengkai 拿到 Quest 3 后：重新打包到 M5 的 APK（64 MB），USB 调试授权（第一次授权没生效，重启 adb 后重新允许），安装后应用 0 异常。Fengkai 在头显里依次测了尺度与舒适度、M2/M3 复听、M4 手柄射线、M5 握把拿鉴定仪，全部通过。帧率用 adb logcat 的 VrApi 每秒统计代替 OVR Metrics 截图：198 秒平均 72.3 / 72，应用每帧约 3 ms，GPU 约 31%，余量很大，所以 Input Handling 的警告（D36）不用处理。
+
+唯一问题：门打开后，密码数字盖在门上。原因是内置 GUI/Text 材质不做深度测试，换成自写的 Text3D shader（D37）。重建场景后，31 个 3D 文字全部换材质，玩家视角渲染确认门开时数字被挡住、门关时正常显示。
+
 ## 决策记录
 
 | # | 决策 | 考虑过的选项 | 选择与理由 | 谁定 | 可逆性 |
@@ -281,6 +287,7 @@ Fengkai 要求：回答笔试的五个问题，按题 5 → 1 → 2 → 3 各成
 | D34 | 本机开着 XR Simulator 时怎么办 | 强制桌面模式；按 XR 设备是否活动自动切换 | **自动切换**：模拟器活动时走头显逻辑（手柄射线、握把），同时保留 V 键举起鉴定仪，因为模拟器里的手柄用鼠标不好操作 | Claude | 改 `XRSettings.isDeviceActive` 的判断 |
 | D35 | 删除进度屏放在哪 | 玻璃墙上方、正对玩家（M1 的做法）；服务器旁的红色告警屏 | **服务器告警屏**：删证据的就是这台服务器，红色也只用在这里（ART_BRIEF 第 3 节）。代价是它在玩家右后方，所以状态提示搬到对讲面板，警报声从服务器发出 | Fengkai 提出，Claude 补了状态提示的去处 | 改 `M1SceneBuilder.WipeScreenPos` |
 | D36 | Active Input Handling 设成 Both，Unity 打包时警告 Android 不支持 | 保持 Both；只用旧版 Input Manager；只用新版 Input System | **暂时保持 Both**：我们的代码只用旧版 `Input`（桌面调试）和 `OVRInput`（手柄），两者在 Both 下都能用；只用新版会让鉴定仪每帧读 `Input.GetKey` 时报异常；只用旧版要重启编辑器，OpenXR 和 Meta 的部分包依赖新版 Input System。等头显实测帧率后再定：不到 72 fps 时再单独改、单独测 | Claude 判断，Fengkai 看到警告后提出 | 不改设置 |
+| D37 | 3D 文字透过门显示 | 设全局 `unity_GUIZTestMode`；换 TextMeshPro；自写深度测试的文字 shader | **自写 `Earwitness/Text3D`**：外观和原来一样，只把深度测试改成 LEqual；不依赖引擎内部全局变量，也不用把 31 个标签换成 TextMeshPro 重新排版 | Fengkai 在头显里发现，Claude 定方案 | 新 shader + 共享材质，4 处建字代码改用它 |
 | D31 | M4 的流程参数 | 见 2026-12-01 的默认方案表 | 按默认：对讲面板上选隔间再提问 / 指认；开场三句；5% 起、约 4 分钟涨满；门禁输入 3590；按钮只用英文和数字 | Fengkai 同意（"Start M4"） | 改 `GameFlow` 上的参数 |
 
 ## 意外情况与处理
@@ -309,6 +316,7 @@ Fengkai 要求：回答笔试的五个问题，按题 5 → 1 → 2 → 3 各成
 | XR Simulator 在运行时场景进入头显模式 | 按设计切换；V 键两种模式都能用（D34） | 测试前先看 XR 设备是否活动，别把模拟器状态当成 bug |
 | 截图里标签和指示条看起来没对齐 | 读本地坐标确认是透视错觉，不改 | 斜着看的截图不能用来量对齐 |
 | WORKFLOW 的阶段 11–15 没写进去（TOOL_LOG #81） | 从 git 历史定位到丢标题的提交，补回全部内容 | 文档替换必须先检查目标存在；写完要回读核对，不能只看脚本输出"ok" |
+| 头显里门打开后，密码数字盖在门上（编辑器 Game 视图里不明显） | 内置 GUI/Text 材质不做深度测试；换成自写的 Text3D shader（D37），编辑器里按玩家视角渲染前后对比确认 | 文字、UI 这类“总在最上层”的材质，要专门测被前方物体挡住的情况 |
 
 ## 人机分工（截至 M4）
 
@@ -349,15 +357,15 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] Claude Code 能读场景和控制台（TOOL_LOG #21）
 - [x] 空场景能打包成 Quest APK（TOOL_LOG #16）
 - [x] `docs/TOOL_LOG.md`
-- [ ] 在 Quest 3 里能进入场景，尺度自然（Fengkai，拿到头显后）
-- [ ] OVR Metrics 帧率基线截图，写进 [MEASUREMENTS.md](MEASUREMENTS.md)（Fengkai，拿到头显后）
+- [x] 在 Quest 3 里能进入场景，尺度自然（Fengkai 2026-12-01，TOOL_LOG #97）
+- [x] 帧率基线写进 [MEASUREMENTS.md](MEASUREMENTS.md)：改用 adb logcat 的 VrApi 每秒统计，教学关全程平均 72.3 / 72（TOOL_LOG #97）
 
 ## 下一步
 
 1. ~~Fengkai 在 PC 上亲手玩 M4~~：已完成（"对于 demo 来说 works"）。
 2. ~~M5 声纹鉴定仪~~：已做完（阶段 16），Fengkai 试用读数清楚；进度屏已按 Fengkai 意见搬到服务器告警屏（阶段 17）。
 3. Fengkai 确认后进入 **M6 性能与试玩**：OVR Metrics 帧率、三角面数、至少 3 位真人试玩（需要头显）。
-4. **头显验收（进行中）**：APK 已重新打包到 M5（TOOL_LOG #94）→ 头显开发者模式 + USB 调试授权 → `adb install -r Builds/Earwitness_Quest.apk`（adb 在 `D:\Unity\Editors\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\`）→ M1 尺度与舒适度（含椅子是否挡门禁）、OVR Metrics ≥ 72 fps、M2/M3 复听、M4 手柄射线。
+4. ~~头显验收~~：已完成（TOOL_LOG #94–#98）。Fengkai 在 Quest 3 里全部通过，帧率平均 72.3 / 72；门上的数字已修，修好的 APK 重新装进头显后请 Fengkai 再看一眼门。下一步是 M6：至少 3 人试玩、指认成功率、隔间 3 干声盲听。
 5. 笔试 deck 已发布（https://claude.ai/artifact/AGVUvs49ipVeSeUYzXzfDy，目前只有 Fengkai 能打开，分享在页面的 Share 菜单里）；拿到头显、测完帧率和试玩后，可以把 M6 结果补进 demo 页和附录的实测页。
 
 ## M2 验收清单（Chunk 7：转头能否分辨方向；隔间 3 是否听起来"不在隔间里"）
@@ -366,7 +374,8 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] 为控制室和隔间烘焙 Acoustic Ray Tracing（地图 READY）
 - [x] 三个可播放的测试声源
 - [x] Fengkai 戴耳机在 PC 上听：1 像在 1，2 像在 2，3 像在音箱（2026-12-01，只听了自动轮播；按钮交互属于 M4）
-- [ ] 头显里复听（拿到头显后）；"隔间 3 干声的可辨识度"盲听，记进 MEASUREMENTS
+- [x] 头显里复听（Fengkai 2026-12-01 通过，TOOL_LOG #97）
+- [ ] "隔间 3 干声的可辨识度"盲听（M6，至少 3 位试玩者），记进 MEASUREMENTS
 
 ## M3 验收清单（Chunk 7：证人 2 与隔间 3 是否"一模一样"，真假差别能否听出来）
 
@@ -383,7 +392,7 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] 指对：关闭 AI 代理、真证人说出密码、开门、播放结尾
 - [x] 从开场到结局的完整流程（MCP 自动操作走通，TOOL_LOG #80）
 - [x] Fengkai 在 PC 上用鼠标亲手玩一遍："对于 demo 来说 works"（2026-12-01）；4 分钟和指错 +10% 保持默认
-- [ ] 头显里用手柄射线玩一遍（拿到头显后）
+- [x] 头显里用手柄射线玩一遍（Fengkai 2026-12-01 通过；门开后密码数字盖在门上，已修，TOOL_LOG #98）
 
 ## M5 验收清单（Chunk 7：玩家能否看懂指示）
 
@@ -391,6 +400,6 @@ $U = "D:\Unity\Editors\6000.3.29f1\Editor\Unity.exe"
 - [x] 特征值离线计算（Praat，parselmouth），存成 JSON 供 Unity 读取
 - [x] 读数正确：AI 的 MICRO-JITTER 低、无 BREATH；两位证人都高于 AI；隔间 3 的人影 NO SIGNAL（MCP 核对，TOOL_LOG #87）
 - [x] Fengkai 试用（PC，按 V）：读数清楚（2026-12-01）
-- [ ] 头显里用手柄握把拿起来试（拿到头显后；XR Simulator 里抓不起来，TOOL_LOG #89）
+- [x] 头显里用手柄握把拿起来试（Fengkai 2026-12-01 通过，TOOL_LOG #97）
 
 后续每个里程碑都会在本文追加一节"阶段记录"，并在决策表中继续编号。

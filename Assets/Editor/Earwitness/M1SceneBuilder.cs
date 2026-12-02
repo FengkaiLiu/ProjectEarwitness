@@ -207,7 +207,7 @@ namespace Earwitness.EditorTools
             tm.color = c;
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.font = font;
-            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = TextMaterial.Get(font);   // depth-tested (GUI/Text drew through the door)
         }
 
         static void BuildDoor(Transform parent, Transform interact)
@@ -401,7 +401,7 @@ namespace Earwitness.EditorTools
             tm.color = new Color(0.95f, 0.95f, 0.95f);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tm.font = font;
-            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = TextMaterial.Get(font);   // depth-tested (GUI/Text drew through the door)
         }
 
         static void MarkStatic(GameObject root)

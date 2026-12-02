@@ -185,7 +185,7 @@ namespace Earwitness.EditorTools
             tm.anchor = anchor;
             tm.alignment = TextAlignment.Center;
             tm.color = c;
-            go.GetComponent<MeshRenderer>().sharedMaterial = _font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = TextMaterial.Get(_font);   // depth-tested (GUI/Text drew through the door)
             return tm;
         }
 

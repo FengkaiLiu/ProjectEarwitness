@@ -136,7 +136,7 @@ namespace Earwitness.EditorTools
             tm.characterSize = charHeight / 6.4f;
             tm.anchor = anchor;
             tm.color = c;
-            go.GetComponent<MeshRenderer>().sharedMaterial = _font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = TextMaterial.Get(_font);   // depth-tested (GUI/Text drew through the door)
             return tm;
         }
 
